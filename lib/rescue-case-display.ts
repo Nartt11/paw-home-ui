@@ -2,6 +2,7 @@ import type {
   RescueCasePriority,
   RescueCaseStatus,
   RescueCaseType,
+  HoldingStatus,
   RescueClaimReleaseReason,
   RescueCompletionStatus,
   RescueOutcome,
@@ -56,6 +57,12 @@ export const RESCUE_PRIORITY_LABEL: Record<RescueCasePriority, string> = {
   HIGH: "Cao",
   NORMAL: "Bình thường",
   LOW: "Thấp",
+};
+
+export const HOLDING_STATUS_LABEL: Record<HoldingStatus, string> = {
+  ON_STREET: "Vẫn ở ngoài đường",
+  AT_HOME: "Đang giữ ở nhà",
+  AT_ORGANIZATION: "Đã gửi trạm cứu hộ",
 };
 
 export const RESCUE_CASE_TYPE_LABEL: Record<RescueCaseType, string> = {

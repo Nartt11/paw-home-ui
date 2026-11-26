@@ -39,10 +39,12 @@ import {
 } from "@/hooks/use-rescue-case";
 import { useCaseClaims, useCaseUpdates, useDecideCompletion, useExtendClaim, usePostCaseUpdate } from "@/hooks/use-rescue-flow";
 import { apiErrorMessage } from "@/lib/api-error";
+import { CaseMatchesPanel } from "@/components/rescue-case/CaseMatchesPanel";
 import { formatDateTime, formatRelativeTime, formatTimeLeft } from "@/lib/datetime";
 import { speciesLabel } from "@/lib/pet-display";
 import {
   RESCUE_CASE_TYPE_LABEL,
+  HOLDING_STATUS_LABEL,
   RESCUE_COMPLETION_STATUS_LABEL,
   RESCUE_OUTCOME_LABEL,
   RESCUE_STATUS_LABEL,
@@ -374,7 +376,11 @@ export function RescueCaseViewDetail({ rescueCase, open, onOpenChange }: RescueC
           <DialogHeader className="space-y-2 border-b px-6 py-5">
             <div className="flex flex-wrap items-center gap-2">
               <DialogTitle className="text-lg">
-                {speciesLabel({ species: rescueCase.species })} cần giúp
+                {rescueCase.caseType === "LOST"
+                  ? `${speciesLabel({ species: rescueCase.species })} đi lạc`
+                  : rescueCase.caseType === "FOUND"
+                    ? `${speciesLabel({ species: rescueCase.species })} được nhặt được`
+                    : `${speciesLabel({ species: rescueCase.species })} cần giúp`}
               </DialogTitle>
               <Badge variant="outline" className={rescueStatusBadge(status)}>
                 {RESCUE_STATUS_LABEL[status]}
@@ -442,6 +448,12 @@ export function RescueCaseViewDetail({ rescueCase, open, onOpenChange }: RescueC
               <Info label="Tổ chức phụ trách" value={rescueCase.organizationName || "Chưa có"} />
               <Info label="Thời điểm báo" value={formatDateTime(rescueCase.reportedAt)} />
               {rescueCase.color ? <Info label="Màu lông" value={rescueCase.color} /> : null}
+              {rescueCase.distinctiveMarks ? <Info label="Dấu hiệu nhận biết" value={rescueCase.distinctiveMarks} /> : null}
+              {rescueCase.lastSeenAt ? <Info label="Thấy lần cuối" value={formatDateTime(rescueCase.lastSeenAt)} /> : null}
+              {rescueCase.holdingStatus ? (
+                <Info label="Bé đang ở" value={HOLDING_STATUS_LABEL[rescueCase.holdingStatus]} />
+              ) : null}
+              {rescueCase.resolution === "REUNITED" ? <Info label="Kết quả" value="Đã đoàn tụ với chủ" /> : null}
               {rescueCase.contactPhone && !viewer.hasClaim ? (
                 <Info label="Số liên hệ" value={<a className="underline" href={`tel:${rescueCase.contactPhone}`}>{rescueCase.contactPhone}</a>} />
               ) : null}
@@ -482,6 +494,13 @@ export function RescueCaseViewDetail({ rescueCase, open, onOpenChange }: RescueC
                 </ul>
               </Section>
             ) : null}
+
+            <CaseMatchesPanel
+              rescueCase={rescueCase}
+              isReporter={viewer.isReporter}
+              canHandle={viewer.canHandle}
+              open={open}
+            />
 
             {completion ? <CompletionPanel rescueCase={rescueCase} completion={completion} viewer={viewer} /> : null}
 

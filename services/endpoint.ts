@@ -79,6 +79,10 @@ export const apiEndpoints = {
     updates: (id: string) => `/rescue-cases/${id}/updates`,
     intake: (id: string) => `/rescue-cases/${id}/intake`,
     keepPet: (id: string) => `/rescue-cases/${id}/keep-pet`,
+    matches: (id: string) => `/rescue-cases/${id}/matches`,
+    confirmMatch: (id: string, suggestionId: string) => `/rescue-cases/${id}/matches/${suggestionId}/confirm`,
+    rejectMatch: (id: string, suggestionId: string) => `/rescue-cases/${id}/matches/${suggestionId}/reject`,
+    convertToRescue: (id: string) => `/rescue-cases/${id}/convert-to-rescue`,
     possibleDuplicates: "/rescue-cases/possible-duplicates",
     firstAid: "/rescue-cases/first-aid",
     map: {

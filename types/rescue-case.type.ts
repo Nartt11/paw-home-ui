@@ -49,6 +49,17 @@ export interface RescueCase extends RescueCaseSummary {
   contactPhone: string;
   /** How many people or organizations are working on the case right now. */
   activeClaimCount?: number;
+  /** LOST/FOUND: where a found animal is now. */
+  holdingStatus?: HoldingStatus;
+  /** LOST: when the pet was last seen. */
+  lastSeenAt?: string;
+  distinctiveMarks?: string;
+  /** How the case ended, e.g. REUNITED. */
+  resolution?: string;
+  /** The case it was matched with when it ended as REUNITED. */
+  matchedCaseId?: string;
+  /** LOST/FOUND points are shown blurred to the public, to this many metres. */
+  locationBlurMeters?: number;
   /** True when the viewer reported this case. */
   viewerIsReporter?: boolean;
   /** True when the viewer holds an active claim on this case. */
@@ -183,7 +194,17 @@ export interface RescueCaseBoundingBoxParams extends ListParams {
   organizationId?: string;
 }
 
+export type HoldingStatus = "ON_STREET" | "AT_HOME" | "AT_ORGANIZATION";
+
 export interface RescueCasePayload {
+  /** RESCUE (default), LOST or FOUND; cannot change later. */
+  caseType?: RescueCaseType;
+  /** FOUND only, required: where the animal is now. */
+  holdingStatus?: HoldingStatus;
+  /** LOST only: when the pet was last seen (local date-time, not in the future). */
+  lastSeenAt?: string;
+  /** Collar, scars, missing tail... what tells this animal apart. */
+  distinctiveMarks?: string;
   petId?: string;
   organizationId?: string;
   species: string;
@@ -205,6 +226,33 @@ export interface RescueCasePayload {
   shareAsPost?: boolean;
   /** Text of that post. Empty lets the backend write one from the report. */
   postContent?: string;
+}
+
+/** GET /rescue-cases/{id}/matches: a case that may be the same animal. */
+export interface CaseMatch {
+  suggestionId: string;
+  status: "PENDING" | "CONFIRMED" | "REJECTED";
+  /** 0-100 from distance, species, colour and marks; not a probability */
+  score: number;
+  distanceMeters: number;
+  reasons: string[];
+  otherCase: {
+    caseId: string;
+    caseCode: string;
+    caseType: RescueCaseType;
+    status: RescueCaseStatus;
+    species?: string;
+    color?: string;
+    description?: string;
+    distinctiveMarks?: string;
+    holdingStatus?: HoldingStatus;
+    latitude?: number;
+    longitude?: number;
+    locationBlurMeters?: number;
+    reportedAt?: string;
+    reporterName?: string;
+    firstImageUrl?: string;
+  };
 }
 
 export interface CompleteRescuePayload {
