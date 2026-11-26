@@ -142,6 +142,16 @@ export interface PostAnalysis {
   rescueCaseId?: string | null;
 }
 
+/** PATCH /posts/{id}/analysis/confirm: the author's accepted, possibly corrected, labels. */
+export interface ConfirmPostAnalysisPayload {
+  category: PostCategory;
+  species?: string | null;
+  district?: string | null;
+  province?: string | null;
+  needsRescue: boolean;
+  tags?: string[];
+}
+
 // PostAnalysisMetricsDto: one row per prompt version and model.
 export interface PostAnalysisMetrics {
   promptVersion: number;

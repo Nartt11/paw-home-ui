@@ -1,13 +1,28 @@
 import http from "@/lib/http";
 import apiEndpoints from "@/services/endpoint";
 import type {
+  ConfirmPostAnalysisPayload,
   PostAnalysis,
   PostAnalysisMetrics,
   PostAnalysisModel,
 } from "@/types/post.type";
 
-// Confirm / reject / retry are author-only in the backend, so the admin side only reads them.
 const postAnalysisService = {
+  // PATCH /api/v1/posts/{id}/analysis/confirm (author) - accept or correct the labels
+  confirm(postId: string, payload: ConfirmPostAnalysisPayload) {
+    return http.patch<PostAnalysis, ConfirmPostAnalysisPayload>(apiEndpoints.posts.analysisConfirm(postId), payload);
+  },
+
+  // POST /api/v1/posts/{id}/analysis/reject (author)
+  reject(postId: string) {
+    return http.post<PostAnalysis>(apiEndpoints.posts.analysisReject(postId));
+  },
+
+  // POST /api/v1/posts/{id}/analysis/retry (author) - queue another analysis
+  retry(postId: string) {
+    return http.post<PostAnalysis>(apiEndpoints.posts.analysisRetry(postId));
+  },
+
   // GET /api/v1/posts/{id}/analysis
   getAnalysis(postId: string) {
     return http.get<PostAnalysis>(apiEndpoints.posts.analysis(postId));

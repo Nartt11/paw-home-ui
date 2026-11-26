@@ -12,12 +12,16 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { APP_ROUTES } from "@/constants/routes";
 import { usePostDetail } from "@/hooks/use-post";
+import { useCurrentUser } from "@/hooks/use-current-user";
+import { PostAnalysisReview } from "@/components/post/PostAnalysisReview";
 
 /** One post on its own page: this is where a shared link lands, signed in or not. */
 export default function CommunityPostPage() {
   const { postId } = useParams<{ postId: string }>();
   const postQuery = usePostDetail(postId);
   const [openCaseId, setOpenCaseId] = React.useState<string | null>(null);
+  const { data: me } = useCurrentUser();
+  const isAuthor = !!me && me.userId === postQuery.data?.authorId;
 
   return (
     <div className="bg-[linear-gradient(180deg,#fff7ed_0%,#ffffff_16%,#fffaf5_100%)]">
@@ -37,11 +41,14 @@ export default function CommunityPostPage() {
             message="Bài này có thể đã bị xoá, hoặc liên kết không đúng."
           />
         ) : (
-          <PostCard
-            post={postQuery.data}
-            onOpenCase={setOpenCaseId}
-            defaultCommentsOpen
-          />
+          <div className="space-y-4">
+            {isAuthor ? <PostAnalysisReview postId={postQuery.data.postId} /> : null}
+            <PostCard
+              post={postQuery.data}
+              onOpenCase={setOpenCaseId}
+              defaultCommentsOpen
+            />
+          </div>
         )}
       </div>
 

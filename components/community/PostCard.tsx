@@ -2,7 +2,8 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { Heart, LifeBuoy, MessageCircle, Share2 } from "lucide-react";
+import Link from "next/link";
+import { Heart, LifeBuoy, MessageCircle, Share2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 import { CommentSection } from "@/components/community/CommentSection";
@@ -57,7 +58,9 @@ export function PostCard({
   defaultCommentsOpen = false,
 }: PostCardProps) {
   const [commentsOpen, setCommentsOpen] = React.useState(defaultCommentsOpen);
-  const { requireLogin } = useRequireLogin();
+  const { requireLogin, currentUser } = useRequireLogin();
+  // The author answers the AI's reading on the post's own page.
+  const showAiLink = !defaultCommentsOpen && !!currentUser && currentUser.userId === post.authorId;
   const toggleLikeMutation = useTogglePostLike();
 
   const images = (post.imageUrls ?? []).slice(0, MAX_IMAGES);
@@ -91,6 +94,14 @@ export function PostCard({
             {formatRelativeTime(post.createdAt)}
           </p>
         </div>
+        {showAiLink ? (
+          <Link
+            href={`/cong-dong/${post.postId}`}
+            className="inline-flex items-center gap-1 rounded-full border border-primary/30 px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/5"
+          >
+            <Sparkles className="size-3" aria-hidden /> AI đọc bài
+          </Link>
+        ) : null}
         {post.facets ? (
           <Badge variant="outline">{POST_CATEGORY_LABEL[post.facets.category]}</Badge>
         ) : null}

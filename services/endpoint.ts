@@ -85,6 +85,9 @@ export const apiEndpoints = {
     confirmMatch: (id: string, suggestionId: string) => `/rescue-cases/${id}/matches/${suggestionId}/confirm`,
     rejectMatch: (id: string, suggestionId: string) => `/rescue-cases/${id}/matches/${suggestionId}/reject`,
     convertToRescue: (id: string) => `/rescue-cases/${id}/convert-to-rescue`,
+    flags: (id: string) => `/rescue-cases/${id}/flags`,
+    myFlag: (id: string) => `/rescue-cases/${id}/flags/me`,
+    triage: (id: string) => `/rescue-cases/${id}/triage`,
     possibleDuplicates: "/rescue-cases/possible-duplicates",
     firstAid: "/rescue-cases/first-aid",
     map: {
@@ -130,6 +133,9 @@ export const apiEndpoints = {
     comments: (postId: string) => `/posts/${postId}/comments`,
     like: (postId: string) => `/posts/${postId}/like`,
     analysis: (postId: string) => `/posts/${postId}/analysis`,
+    analysisConfirm: (postId: string) => `/posts/${postId}/analysis/confirm`,
+    analysisReject: (postId: string) => `/posts/${postId}/analysis/reject`,
+    analysisRetry: (postId: string) => `/posts/${postId}/analysis/retry`,
   },
   comments: {
     byId: (id: string) => `/comments/${id}`,
@@ -154,6 +160,7 @@ export const apiEndpoints = {
     provinceByCode: (code: string | number) => `/locations/p/${code}`,
   },
   admin: {
+    flaggedRescueCases: "/admin/rescue-cases/flagged",
     users: {
       lock: (userId: string) => `/admin/users/${userId}/lock`,
       unlock: (userId: string) => `/admin/users/${userId}/unlock`,
