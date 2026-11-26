@@ -111,6 +111,7 @@ export const apiEndpoints = {
     cancel: (id: string) => `/adoptions/${id}/cancel`,
     complete: (id: string) => `/adoptions/${id}/complete`,
     supportRequest: (id: string) => `/adoptions/${id}/support-request`,
+    followupPreference: (id: string) => `/adoptions/${id}/followup-preference`,
     returnRequest: (id: string) => `/adoptions/${id}/return-request`,
     outcome: (id: string) => `/adoptions/${id}/outcome`,
     followups: (id: string) => `/adoptions/${id}/followups`,
@@ -118,6 +119,8 @@ export const apiEndpoints = {
   },
   followups: {
     respond: "/followups/respond",
+    answers: (id: string) => `/followups/${id}/answers`,
+    adminMetrics: "/admin/followups/metrics",
     alertById: (id: string) => `/followup-alerts/${id}`,
   },
   notifications: {

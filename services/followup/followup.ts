@@ -9,6 +9,7 @@ import type {
   FollowupAlertStatus,
   FollowupAnswers,
   FollowupForm,
+  FollowupMetrics,
   ReturnReasonCode,
 } from "@/types/followup.type";
 import type { PetSummary } from "@/types/pet.type";
@@ -25,6 +26,21 @@ const followupService = {
       token,
       answers,
     });
+  },
+
+  // Signed in: answer one milestone without the emailed link. Only the adopter it was sent to.
+  answer(followupId: string, answers: FollowupAnswers) {
+    return http.post<void, FollowupAnswers>(apiEndpoints.followups.answers(followupId), answers);
+  },
+
+  // The adopter turns the check-ins off (open ones are cancelled) or on again.
+  setPreference(applicationId: string, enabled: boolean) {
+    return http.patch<void, { enabled: boolean }>(apiEndpoints.adoptions.followupPreference(applicationId), { enabled });
+  },
+
+  // ADMIN: response rates per milestone, alert response times, outcomes.
+  getAdminMetrics() {
+    return http.get<FollowupMetrics>(apiEndpoints.followups.adminMetrics);
   },
 
   getTimeline(applicationId: string) {

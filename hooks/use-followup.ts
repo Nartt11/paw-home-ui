@@ -35,6 +35,31 @@ export function useRespondFollowup() {
   });
 }
 
+export function useAnswerFollowup(applicationId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ followupId, answers }: { followupId: string; answers: FollowupAnswers }) =>
+      followupService.answer(followupId, answers),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: followupKeys.timeline(applicationId) }),
+  });
+}
+
+export function useFollowupPreference(applicationId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (enabled: boolean) => followupService.setPreference(applicationId, enabled),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: followupKeys.timeline(applicationId) }),
+  });
+}
+
+export function useFollowupMetrics(enabled = true) {
+  return useQuery({
+    queryKey: [...followupKeys.all, "metrics"],
+    queryFn: () => followupService.getAdminMetrics(),
+    enabled,
+  });
+}
+
 export function useFollowupTimeline(applicationId?: string, enabled = true) {
   return useQuery({
     queryKey: followupKeys.timeline(applicationId ?? ""),
