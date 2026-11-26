@@ -40,6 +40,7 @@ import {
 import { useCaseClaims, useCaseUpdates, useDecideCompletion, useExtendClaim, usePostCaseUpdate } from "@/hooks/use-rescue-flow";
 import { apiErrorMessage } from "@/lib/api-error";
 import { CaseMatchesPanel } from "@/components/rescue-case/CaseMatchesPanel";
+import { CaseFlagButton, CaseTriagePanel } from "@/components/rescue-case/CaseModeration";
 import { formatDateTime, formatRelativeTime, formatTimeLeft } from "@/lib/datetime";
 import { speciesLabel } from "@/lib/pet-display";
 import {
@@ -391,6 +392,11 @@ export function RescueCaseViewDetail({ rescueCase, open, onOpenChange }: RescueC
               {rescueCase.caseType && rescueCase.caseType !== "RESCUE" ? (
                 <Badge variant="outline">{RESCUE_CASE_TYPE_LABEL[rescueCase.caseType]}</Badge>
               ) : null}
+              {viewer.canHandle && rescueCase.flagCount ? (
+                <Badge variant="outline" className="border-rose-200 bg-rose-50 text-rose-700">
+                  {rescueCase.flagCount} người báo không đúng
+                </Badge>
+              ) : null}
             </div>
             <DialogDescription className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className="tabular-nums">Mã ca {rescueCase.caseCode}</span>
@@ -495,6 +501,10 @@ export function RescueCaseViewDetail({ rescueCase, open, onOpenChange }: RescueC
               </Section>
             ) : null}
 
+            {viewer.canHandle && (rescueCase.caseType ?? "RESCUE") === "RESCUE" ? (
+              <CaseTriagePanel caseId={rescueCase.caseId} open={open} />
+            ) : null}
+
             <CaseMatchesPanel
               rescueCase={rescueCase}
               isReporter={viewer.isReporter}
@@ -553,6 +563,11 @@ export function RescueCaseViewDetail({ rescueCase, open, onOpenChange }: RescueC
               <Button variant="ghost" className="mr-auto text-muted-foreground" onClick={() => setDialog("close")}>
                 Đóng ca
               </Button>
+            ) : null}
+            {viewer.signedIn && !viewer.isReporter && isOpen ? (
+              <div className="mr-auto">
+                <CaseFlagButton rescueCase={rescueCase} />
+              </div>
             ) : null}
 
             {viewer.hasClaim ? (

@@ -60,6 +60,9 @@ export interface RescueCase extends RescueCaseSummary {
   matchedCaseId?: string;
   /** LOST/FOUND points are shown blurred to the public, to this many metres. */
   locationBlurMeters?: number;
+  /** People who said the case is false, already handled or a duplicate. */
+  flagCount?: number;
+  viewerHasFlagged?: boolean;
   /** True when the viewer reported this case. */
   viewerIsReporter?: boolean;
   /** True when the viewer holds an active claim on this case. */
@@ -226,6 +229,46 @@ export interface RescueCasePayload {
   shareAsPost?: boolean;
   /** Text of that post. Empty lets the backend write one from the report. */
   postContent?: string;
+}
+
+export type CaseFlagReason = "FALSE_REPORT" | "ALREADY_HANDLED" | "DUPLICATE";
+
+/** GET /admin/rescue-cases/flagged: an open case the community flagged. */
+export interface FlaggedRescueCase {
+  caseId: string;
+  caseCode: string;
+  status: RescueCaseStatus;
+  species?: string;
+  locationText?: string;
+  reporterId: string;
+  reporterName?: string;
+  reportedAt: string;
+  flagCount: number;
+  falseReportCount: number;
+  alreadyHandledCount: number;
+  duplicateCount: number;
+  lastFlaggedAt: string;
+}
+
+/** GET /rescue-cases/{id}/triage: what the AI made of a case (handlers and admins). */
+export interface RescueTriage {
+  caseId: string;
+  status: "NOT_STARTED" | "PENDING" | "ANALYZED" | "FAILED";
+  reporterPriority?: RescueCasePriority;
+  /** The model can only raise a case. */
+  aiUrgency?: RescueCasePriority | null;
+  effectivePriority?: RescueCasePriority;
+  needsRescue?: boolean | null;
+  conditionSummary?: string | null;
+  species?: string | null;
+  district?: string | null;
+  province?: string | null;
+  /** PHOTO, DESCRIPTION, SPECIES, LOCATION */
+  missingFields?: string[];
+  model?: string | null;
+  attempts?: number;
+  failure?: string | null;
+  analyzedAt?: string | null;
 }
 
 /** GET /rescue-cases/{id}/matches: a case that may be the same animal. */

@@ -32,6 +32,7 @@ export const APP_ROUTES = {
   POST_MANAGEMENT: "/quan-ly-bai-dang",
   USER_MANAGEMENT: "/quan-ly-nguoi-dung",
   RESCUE_QUEUE: "/hang-cho-cuu-ho",
+  FLAGGED_CASES: "/ca-bi-gan-co",
   FOLLOWUP_ALERTS: "/viec-sau-nhan-nuoi",
   ROLE_MANAGEMENT: "/quan-ly-vai-tro",
   TAG_MANAGEMENT: "/quan-ly-the",
