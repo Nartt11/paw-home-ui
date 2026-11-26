@@ -46,6 +46,8 @@ export const apiEndpoints = {
     byId: (id: string) => byId("/pets", id),
     taxonomy: "/pets/taxonomy",
     match: (petId: string) => `/pets/${petId}/match`,
+    reportLost: (petId: string) => `/pets/${petId}/report-lost`,
+    visibility: (petId: string, visibility: string) => `/pets/${petId}/visibility?visibility=${visibility}`,
     status: (id: string) => `/pets/${id}/status`,
     transferOwnership: (id: string) => `/pets/${id}/transfer-ownership`,
     medicalRecords: (petId: string) => `/pets/${petId}/medical-records`,

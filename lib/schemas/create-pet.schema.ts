@@ -54,6 +54,9 @@ export const createPetSchema = z.object({
   rescueCaseId: z.string(),
 });
 
+/** shelterId of a pet a person registers as their own: no organization is sent. */
+export const SELF_OWNED = "__self";
+
 export type CreatePetFormInput = z.input<typeof createPetSchema>;
 export type CreatePetFormValues = z.output<typeof createPetSchema>;
 
@@ -91,7 +94,7 @@ export function toCreatePetPayload(
     neutered: values.neutered,
     healthStatus: values.healthStatus,
     mediaIds: values.mediaIds,
-    shelterId: values.shelterId,
+    shelterId: values.shelterId === SELF_OWNED ? undefined : values.shelterId,
     rescueCaseId: values.rescueCaseId || undefined,
   };
 }

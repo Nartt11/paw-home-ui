@@ -42,7 +42,11 @@ export interface PetSummary {
   /** The organization the pet was adopted from. */
   sourceOrganization?: { organizationId: string; name: string };
 }
+export type PetVisibility = "PRIVATE" | "PUBLIC";
+
 export interface Pet extends Omit<PetSummary, "imageUrl"> {
+  /** Private: only whoever manages the pet and admins can open it or see it in lists. */
+  visibility?: PetVisibility;
   color: string;
   weight: number;
   description: string;
