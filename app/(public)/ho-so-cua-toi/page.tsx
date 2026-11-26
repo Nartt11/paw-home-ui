@@ -10,6 +10,7 @@ import {
   User,
   Plus,
   HeartHandshake,
+  ClipboardList,
   Loader2,
   XCircle,
   CheckCircle2,
@@ -23,6 +24,7 @@ import {
 
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { ProfileForm } from "@/components/user/ProfileForm";
+import { AdopterProfileForm } from "@/components/matching/AdopterProfileForm";
 import { useCreateOrganization, useMyOrganization } from "@/hooks/use-organization";
 import { OrganizationFormDialog } from "@/components/organization/OrganizationFormDialog";
 import type { OrganizationCreatePayload } from "@/types/organization.type";
@@ -30,7 +32,7 @@ import type { OrganizationCreatePayload } from "@/types/organization.type";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 
-const PROFILE_TABS = ["profile", "adoptions", "centers"];
+const PROFILE_TABS = ["profile", "adopter-profile", "adoptions", "centers"];
 
 export default function MyProfilePage() {
   return (
@@ -50,13 +52,26 @@ function MyProfileContent() {
   );
   const sidebarItems = [
     { id: "profile", label: "Thông tin cá nhân", icon: User },
-    { id: "adoptions", label: "Hồ sơ nhận nuôi", icon: HeartHandshake },
+    { id: "adopter-profile", label: "Hồ sơ người nhận nuôi", icon: ClipboardList },
+    { id: "adoptions", label: "Đơn nhận nuôi", icon: HeartHandshake },
     { id: "centers", label: "Hồ sơ trung tâm", icon: Building },
   ];
 
   const renderTabContent = () => {
     if (activeTab === "adoptions") {
       return <MyAdoptions />;
+    }
+    if (activeTab === "adopter-profile") {
+      return (
+        <div className="space-y-6">
+          <div>
+            <h3 className="text-lg font-medium">Hồ sơ người nhận nuôi</h3>
+            <p className="text-sm text-muted-foreground">Dùng để tính mức phù hợp giữa bạn và từng bé.</p>
+          </div>
+          <Separator />
+          <AdopterProfileForm />
+        </div>
+      );
     }
     if (activeTab === "centers") {
       return <CenterProfilesTab />;

@@ -22,6 +22,8 @@ export const apiEndpoints = {
     myRescueCases: "/users/me/rescue-cases",
     myRescueClaims: "/users/me/rescue-claims",
     myPets: "/users/me/pets",
+    adopterProfile: "/users/me/adopter-profile",
+    adopterProfileSuggestion: "/users/me/adopter-profile/suggestion",
   },
   organizations: {
     root: "/organizations",
@@ -43,6 +45,7 @@ export const apiEndpoints = {
     root: "/pets",
     byId: (id: string) => byId("/pets", id),
     taxonomy: "/pets/taxonomy",
+    match: (petId: string) => `/pets/${petId}/match`,
     status: (id: string) => `/pets/${id}/status`,
     transferOwnership: (id: string) => `/pets/${id}/transfer-ownership`,
     medicalRecords: (petId: string) => `/pets/${petId}/medical-records`,
