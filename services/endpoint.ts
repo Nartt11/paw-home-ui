@@ -163,6 +163,18 @@ export const apiEndpoints = {
     provinces: "/locations/p",
     provinceByCode: (code: string | number) => `/locations/p/${code}`,
   },
+  chats: {
+    conversations: "/chats/conversations",
+    messages: (id: string) => `/chats/conversations/${id}/messages`,
+    read: (id: string) => `/chats/conversations/${id}/read`,
+  },
+  friends: {
+    root: "/friends",
+    pending: "/friends/requests/pending",
+    requests: "/friends/requests",
+    accept: (id: string) => `/friends/requests/${id}/accept`,
+    reject: (id: string) => `/friends/requests/${id}/reject`,
+  },
   admin: {
     flaggedRescueCases: "/admin/rescue-cases/flagged",
     users: {

@@ -41,6 +41,7 @@ import { useCaseClaims, useCaseUpdates, useDecideCompletion, useExtendClaim, use
 import { apiErrorMessage } from "@/lib/api-error";
 import { CaseMatchesPanel } from "@/components/rescue-case/CaseMatchesPanel";
 import { CaseFlagButton, CaseTriagePanel } from "@/components/rescue-case/CaseModeration";
+import { StartChatButton } from "@/components/chat/ChatButtons";
 import { formatDateTime, formatRelativeTime, formatTimeLeft } from "@/lib/datetime";
 import { speciesLabel } from "@/lib/pet-display";
 import {
@@ -422,6 +423,20 @@ export function RescueCaseViewDetail({ rescueCase, open, onOpenChange }: RescueC
                   <a href={`tel:${rescueCase.contactPhone}`} className="mt-1 inline-flex items-center gap-1 font-medium underline">
                     <Phone className="h-3.5 w-3.5" aria-hidden /> Gọi người báo: {rescueCase.contactPhone}
                   </a>
+                ) : null}
+                {rescueCase.reportedBy ? (
+                  <div className="mt-2">
+                    <StartChatButton
+                      label="Nhắn người báo"
+                      payload={{
+                        type: "RESCUE",
+                        participantId: rescueCase.reportedBy,
+                        rescueCaseId: rescueCase.caseId,
+                        name: `Ca ${rescueCase.caseCode}`,
+                        relatedInfo: speciesLabel({ species: rescueCase.species }),
+                      }}
+                    />
+                  </div>
                 ) : null}
               </div>
             ) : null}

@@ -9,6 +9,7 @@ import { CalendarDays, Home, PawPrint, ShieldCheck, UserRound, Loader2 } from "l
 
 import type { Adoption, AdoptionApprovePayload, AdoptionRejectPayload, AdoptionStatus } from "@/types/adoption.type";
 import { AdoptionMatchSection } from "@/components/adoption/AdoptionMatchSection";
+import { StartChatButton } from "@/components/chat/ChatButtons";
 import { toast } from "sonner";
 import {
   useApproveAdoption,
@@ -211,6 +212,20 @@ export function AdoptionViewDetail({
               </div>
 
               <AdoptionMatchSection match={adoption.match} />
+
+              {canManage && adoption.applicantId ? (
+                <div className="flex justify-end">
+                  <StartChatButton
+                    label="Nhắn người nộp đơn"
+                    payload={{
+                      type: "ADOPTION",
+                      participantId: adoption.applicantId,
+                      name: `Đơn nhận nuôi ${adoption.adoptionCode ?? ""}`.trim(),
+                      relatedInfo: adoption.petName ?? undefined,
+                    }}
+                  />
+                </div>
+              ) : null}
 
               {adoption.rejectReason ? (
                 <section className="space-y-3 rounded-3xl border border-rose-100 bg-rose-50/60 p-5">

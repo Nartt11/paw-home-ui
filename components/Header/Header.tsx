@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Menu, User, LayoutDashboard, LogOut, HandHeart, PawPrint } from "lucide-react";
 import { NotificationBell } from "@/components/notification/NotificationBell";
+import { MessagesButton } from "@/components/chat/ChatButtons";
 
 import { APP_ROUTES } from "@/constants/routes";
 import { getPostAuthRedirectPath, useLogout } from "@/hooks/use-auth";
@@ -162,6 +163,7 @@ export default function Header() {
         <div className="hidden lg:flex items-center gap-3">
           {isLoggedIn && currentUser ? (
             <>
+              <MessagesButton />
               <NotificationBell />
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
@@ -255,7 +257,12 @@ export default function Header() {
 
         {/* Mobile / Tablet Controls (Hamburger Menu) */}
         <div className="flex lg:hidden items-center gap-3">
-          {isLoggedIn && currentUser ? <NotificationBell /> : null}
+          {isLoggedIn && currentUser ? (
+            <>
+              <MessagesButton />
+              <NotificationBell />
+            </>
+          ) : null}
           <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
             <SheetTrigger asChild>
               <Button
