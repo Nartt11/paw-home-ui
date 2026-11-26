@@ -254,7 +254,8 @@ export function AdopterProfileForm() {
             control={control}
             name="buildingRule"
             render={({ field }) => (
-              <Select value={field.value} onValueChange={field.onChange}>
+              // keyed: Radix Select keeps showing the old label when the form resets to the saved value
+              <Select key={field.value} value={field.value} onValueChange={field.onChange}>
                 <SelectTrigger className="w-full sm:w-72">
                   <SelectValue />
                 </SelectTrigger>

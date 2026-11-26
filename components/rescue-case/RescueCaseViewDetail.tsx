@@ -579,7 +579,8 @@ export function RescueCaseViewDetail({ rescueCase, open, onOpenChange }: RescueC
                 Đóng ca
               </Button>
             ) : null}
-            {viewer.signedIn && !viewer.isReporter && isOpen ? (
+            {/* handlers and admins act on the case directly; flagging is for everyone else */}
+            {viewer.signedIn && !viewer.isReporter && !viewer.canHandle && isOpen ? (
               <div className="mr-auto">
                 <CaseFlagButton rescueCase={rescueCase} />
               </div>
