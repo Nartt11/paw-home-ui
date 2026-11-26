@@ -89,21 +89,34 @@ function Legend() {
     ["bg-emerald-600", "Thấp"],
     ["bg-primary", "Trung tâm"],
   ];
-  return (
-    <div className="pointer-events-none absolute bottom-4 left-4 z-10 rounded-lg bg-white/95 p-3 text-xs shadow-md" aria-label="Chú giải bản đồ">
-      <ul className="space-y-1.5">
-        {items.map(([bg, label]) => (
-          <li key={label} className="flex items-center gap-2">
-            <span className={`size-3 rounded-full border-2 border-white shadow ${bg}`} aria-hidden />
-            {label}
-          </li>
-        ))}
-        <li className="flex items-center gap-2">
-          <span className="grid size-4 place-items-center rounded-full bg-slate-700 text-[9px] font-bold text-white" aria-hidden>3</span>
-          Nhiều ca gần nhau
+  const list = (
+    <ul className="space-y-1.5">
+      {items.map(([bg, label]) => (
+        <li key={label} className="flex items-center gap-2">
+          <span className={`size-3 rounded-full border-2 border-white shadow ${bg}`} aria-hidden />
+          {label}
         </li>
-      </ul>
-    </div>
+      ))}
+      <li className="flex items-center gap-2">
+        <span className="grid size-4 place-items-center rounded-full bg-slate-700 text-[9px] font-bold text-white" aria-hidden>3</span>
+        Nhiều ca gần nhau
+      </li>
+    </ul>
+  );
+  return (
+    <>
+      {/* On a phone the full legend covers half the map, so it opens on demand there. */}
+      <details className="absolute bottom-4 left-4 z-10 rounded-lg bg-white/95 text-xs shadow-md sm:hidden">
+        <summary className="cursor-pointer select-none px-3 py-2 font-medium">Chú giải</summary>
+        <div className="px-3 pb-3">{list}</div>
+      </details>
+      <div
+        className="pointer-events-none absolute bottom-4 left-4 z-10 hidden rounded-lg bg-white/95 p-3 text-xs shadow-md sm:block"
+        aria-label="Chú giải bản đồ"
+      >
+        {list}
+      </div>
+    </>
   );
 }
 
@@ -170,6 +183,8 @@ export default function MapRescue({
       (m) => [m.longitude, m.latitude] as [number, number],
     );
     if (points.length === 0) return;
+    // the canvas can be sized before the layout settles (narrow screens): measure again first
+    map.resize();
     if (points.length === 1) {
       map.easeTo({ center: points[0], zoom: Math.max(map.getZoom(), 13) });
       return;

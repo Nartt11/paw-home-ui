@@ -329,7 +329,7 @@ export default function AdoptionPage() {
               <motion.div
                 whileHover={{ y: -6, scale: 1.02 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                className="group relative rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-md shadow-xl transition-all duration-300 hover:border-orange-500/40 hover:bg-white/10"
+                className="group relative hidden sm:block rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-md shadow-xl transition-all duration-300 hover:border-orange-500/40 hover:bg-white/10"
               >
                 <div className="flex items-center gap-3 text-orange-300 transition-colors group-hover:text-orange-400">
                   <div className="rounded-lg bg-orange-500/10 p-2 group-hover:bg-orange-500/20">
@@ -345,7 +345,7 @@ export default function AdoptionPage() {
               <motion.div
                 whileHover={{ y: -6, scale: 1.02 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                className="group relative rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-md shadow-xl transition-all duration-300 hover:border-orange-500/40 hover:bg-white/10"
+                className="group relative hidden sm:block rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-md shadow-xl transition-all duration-300 hover:border-orange-500/40 hover:bg-white/10"
               >
                 <div className="flex items-center gap-3 text-orange-300 transition-colors group-hover:text-orange-400">
                   <div className="rounded-lg bg-orange-500/10 p-2 group-hover:bg-orange-500/20">
@@ -401,8 +401,8 @@ export default function AdoptionPage() {
           </div>
 
           <form onSubmit={onSubmit} className="mt-8">
-            <FieldGroup className="gap-4 md:grid md:grid-cols-[1.6fr_1fr_0.9fr_auto_auto] md:items-end">
-              <Field>
+            <FieldGroup className="grid grid-cols-2 gap-3 md:grid-cols-[1.6fr_1fr_0.9fr_auto_auto] md:items-end md:gap-4">
+              <Field className="col-span-2 md:col-span-1">
                 <FieldLabel htmlFor="adoption-search">Tên thú cưng</FieldLabel>
                 <div className="relative">
                   <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
@@ -504,8 +504,8 @@ export default function AdoptionPage() {
             )}
           </div>
 
-          <div className="mt-8 flex flex-col gap-4 border-t border-slate-100 pt-6 md:flex-row md:items-center md:justify-between">
-            <p className="text-sm text-slate-500">
+          <div className="mt-8 flex items-center justify-between gap-4 border-t border-slate-100 pt-6">
+            <p className="hidden text-sm text-slate-500 sm:block">
               Trang{" "}
               <span className="font-semibold text-slate-900">
                 {currentPage}
@@ -513,7 +513,7 @@ export default function AdoptionPage() {
               /{totalPages}
             </p>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-start">
               <Button
                 variant="outline"
                 className="rounded-xl"
@@ -523,11 +523,15 @@ export default function AdoptionPage() {
                 Trước
               </Button>
 
+              {/* phones: just where you are; the numbers fit from the sm breakpoint */}
+              <span className="text-sm text-slate-500 sm:hidden">
+                Trang <span className="font-semibold text-slate-900">{currentPage}</span>/{totalPages}
+              </span>
               {paginationItems.map((item) => (
                 <Button
                   key={item}
                   variant={item === currentPage ? "default" : "outline"}
-                  className="min-w-10 rounded-xl"
+                  className="hidden min-w-10 rounded-xl sm:inline-flex"
                   onClick={() => setPage(item)}
                 >
                   {item}

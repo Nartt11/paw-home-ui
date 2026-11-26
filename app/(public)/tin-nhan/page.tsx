@@ -48,7 +48,7 @@ function ConversationRow({
   onOpen: () => void;
 }) {
   return (
-    <li>
+    <li className="min-w-0">
       <button
         type="button"
         onClick={onOpen}
@@ -322,7 +322,7 @@ function Messages() {
   return (
     <div className="mx-auto w-full max-w-6xl px-0 py-0 md:px-4 md:py-8">
       <div className="grid h-[calc(100dvh-4rem)] overflow-hidden border bg-card md:h-[calc(100dvh-10rem)] md:grid-cols-[340px_1fr] md:rounded-2xl">
-        <aside className={cn("flex min-h-0 flex-col border-r", active && "hidden md:flex")}>
+        <aside className={cn("flex min-h-0 min-w-0 flex-col border-r", active && "hidden md:flex")}>
           <div className="px-4 pb-2 pt-4">
             <h1 className="text-xl font-bold">Tin nhắn</h1>
           </div>
@@ -356,7 +356,7 @@ function Messages() {
           </Tabs>
         </aside>
 
-        <section className={cn("min-h-0", !active && "hidden md:block")}>
+        <section className={cn("min-h-0 min-w-0", !active && "hidden md:block")}>
           {active && me?.userId ? (
             <Thread key={active.id} conversation={active} myId={me.userId} onBack={() => open(null)} />
           ) : (
