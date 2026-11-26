@@ -116,6 +116,7 @@ export const apiEndpoints = {
     outcome: (id: string) => `/adoptions/${id}/outcome`,
     followups: (id: string) => `/adoptions/${id}/followups`,
     reclaims: "/adoptions/reclaims",
+    reclaim: (id: string) => `/adoptions/${id}/reclaim`,
   },
   followups: {
     respond: "/followups/respond",

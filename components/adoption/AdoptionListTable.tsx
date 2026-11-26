@@ -46,6 +46,8 @@ export interface AdoptionListTableProps {
   /** Approved and waiting for pick-up: the adopter came and took the pet. */
   onComplete?: (applicationId: string) => void;
   onCancel?: (applicationId: string) => void;
+  /** Completed adoptions only: take the pet back (last resort, with proof). */
+  onReclaim?: (applicationId: string) => void;
 }
 
 function formatDateVi(value?: string) {
@@ -146,6 +148,7 @@ export function AdoptionListTable({
   onReject,
   onComplete,
   onCancel,
+  onReclaim,
 }: AdoptionListTableProps) {
   const columnsWithActions = React.useMemo<ColumnDef<AdoptionSummary>[]>(() => {
     return columns.map((column) => {
@@ -170,7 +173,9 @@ export function AdoptionListTable({
               ? { label: "Từ chối đơn", run: () => onReject(applicationId) }
               : status === "APPROVED" && onCancel
                 ? { label: "Huỷ đơn", run: () => onCancel(applicationId) }
-                : null;
+                : status === "COMPLETED" && onReclaim
+                  ? { label: "Thu hồi bé", run: () => onReclaim(applicationId) }
+                  : null;
           if (!step && !stop) return null;
 
           return (
@@ -200,7 +205,7 @@ export function AdoptionListTable({
         },
       } satisfies ColumnDef<AdoptionSummary>;
     });
-  }, [onApprove, onReject, onComplete, onCancel]);
+  }, [onApprove, onReject, onComplete, onCancel, onReclaim]);
 
   // TanStack Table uses function-returning APIs that React Compiler warns about.
   // eslint-disable-next-line react-hooks/incompatible-library

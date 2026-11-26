@@ -7,6 +7,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AdoptionDecisionDialog } from "@/components/adoption/AdoptionDecisionDialog";
 import { AdoptionListTable } from "@/components/adoption/AdoptionListTable";
 import { ConfirmDialog } from "@/components/common/ConfirmDialog";
+import { ReclaimDialog } from "@/components/adoption/ReclaimDialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AdoptionViewDetail } from "@/components/adoption/AdoptionViewDetail";
 import { ReclaimLogTable } from "@/components/adoption/ReclaimLogTable";
@@ -72,6 +73,7 @@ export default function AdoptionManagementPage() {
   const [tab, setTab] = React.useState<Tab>("PENDING");
   // Completing hands the pet over and cancelling ends the application: both ask first.
   const [confirmState, setConfirmState] = React.useState<{ mode: "complete" | "cancel"; applicationId: string } | null>(null);
+  const [reclaimId, setReclaimId] = React.useState<string | null>(null);
 
   const { data: currentUser } = useCurrentUser();
   // By organization role: some accounts have no MEMBER system role (production demo accounts have none).
@@ -135,6 +137,8 @@ export default function AdoptionManagementPage() {
     });
     return counts;
   }, [pendingAdoptions]);
+
+  const reclaimTarget = adoptions.find((a) => a.applicationId === reclaimId) ?? null;
 
   const selectedDecisionAdoption = React.useMemo<
     Adoption | AdoptionSummary | null
@@ -281,6 +285,7 @@ export default function AdoptionManagementPage() {
             onReject={canManage ? handleOpenReject : undefined}
             onComplete={canManage ? (id) => setConfirmState({ mode: "complete", applicationId: id }) : undefined}
             onCancel={canManage ? (id) => setConfirmState({ mode: "cancel", applicationId: id }) : undefined}
+            onReclaim={canManage ? setReclaimId : undefined}
           />
 
           <PageControls
@@ -318,6 +323,16 @@ export default function AdoptionManagementPage() {
         />
 
         <ReclaimLogTable organizationId={currentOrgId} />
+
+        {reclaimTarget ? (
+          <ReclaimDialog
+            applicationId={reclaimTarget.applicationId}
+            petName={reclaimTarget.petName}
+            adopterName={reclaimTarget.applicantName ?? reclaimTarget.applicantUsername}
+            open={!!reclaimTarget}
+            onOpenChange={(open) => !open && setReclaimId(null)}
+          />
+        ) : null}
 
         <AdoptionViewDetail
           open={openDetail}
