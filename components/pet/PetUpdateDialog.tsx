@@ -63,6 +63,9 @@ const HEALTH_OPTIONS: Array<{ value: PetHealthStatus; label: string }> = [
 const STATUS_OPTIONS: Array<{ value: PetStatus; label: string }> =
   PET_STATUS_OPTIONS;
 
+/** One empty list for every render: a fresh [] would re-run the reset effect below forever. */
+const NO_MEDIA: PetMedia[] = [];
+
 export interface PetUpdateDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -93,7 +96,7 @@ export function PetUpdateDialog({
   open,
   onOpenChange,
   pet,
-  mediaItems = [],
+  mediaItems = NO_MEDIA,
   submitting,
   onSubmit,
 }: PetUpdateDialogProps) {

@@ -180,7 +180,8 @@ export default function PetDetailPage() {
   }, [isOrganizationUser, pet?.organization?.organizationId, pet?.shelterId, currentUser?.organizationId]);
 
   const medicalRecords = medicalRecordsQuery.data?.content ?? [];
-  const mediaItems = mediaQuery.data?.content ?? [];
+  // Stable while media loads: the edit dialog resets its form whenever this list changes.
+  const mediaItems = React.useMemo(() => mediaQuery.data?.content ?? [], [mediaQuery.data]);
   const ownerships = ownershipsQuery.data?.content ?? [];
   const [activeTab, setActiveTab] = React.useState<
     "medical" | "media" | "logs"
