@@ -72,9 +72,12 @@ export interface Owner {
 
 export type PetOrganization = Pick<Organization, "organizationId" | "name">;
 export type PetOwnershipType = "USER" | "ORGANIZATION";
+export type MedicalRecordType = "VACCINATION" | "TREATMENT" | "SURGERY";
+
 export interface PetMedicalRecord {
   recordId: string;
   petId: string;
+  recordType?: MedicalRecordType;
   description: string;
   vaccine: string;
   diagnosis: string;
@@ -169,7 +172,9 @@ export interface PetMediaPatchParams {
   petId: string;
   mediaId: string;
 }
+/** POST /pets/{id}/medical-records: every field is required by the backend; recordDate is yyyy-MM-dd. */
 export interface PetMedicalRecordCreatePayload {
+  recordType: MedicalRecordType;
   description: string;
   vaccine: string;
   diagnosis: string;

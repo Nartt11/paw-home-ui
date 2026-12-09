@@ -3,19 +3,29 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Eye, EyeOff, HeartHandshake, PawPrint, Plus, Search } from "lucide-react";
+import { Eye, EyeOff, HeartHandshake, MoreVertical, PawPrint, Pencil, Plus, Search, Stethoscope, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import RequireAuth from "@/components/auth/RequireAuth";
+import { DeleteModal } from "@/components/common/admin/DeleteModal";
 import { PetCreateNew } from "@/components/pet/PetCreateNew";
+import { PetHealthDialog } from "@/components/pet/PetHealthDialog";
+import { PetUpdateDialog } from "@/components/pet/PetUpdateDialog";
 import { ReportLostDialog } from "@/components/pet/ReportLostDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
 import { APP_ROUTES } from "@/constants/routes";
 import { useMyPets } from "@/hooks/use-followup";
 import { useChangePetVisibility } from "@/hooks/use-my-pets";
-import { useCreatePet, usePetDetail } from "@/hooks/use-pet";
+import { useCreatePet, useDeletePet, usePetDetail, useUpdatePet } from "@/hooks/use-pet";
 import { apiErrorMessage } from "@/lib/api-error";
 import { breedLabel, formatPetAge, petGenderLabel, petHealthLabel, speciesLabel } from "@/lib/pet-display";
 import type { PetSummary } from "@/types/pet.type";
@@ -59,12 +69,39 @@ function VisibilityToggle({ petId }: { petId: string }) {
   );
 }
 
+/** Loads the full pet only when its edit dialog opens. Status is changed here too. */
+function EditPetDialog({ petId, onClose }: { petId: string; onClose: () => void }) {
+  const detail = usePetDetail(petId);
+  const update = useUpdatePet();
+  return (
+    <PetUpdateDialog
+      open
+      onOpenChange={(open) => !open && onClose()}
+      pet={detail.data ?? null}
+      submitting={update.isPending || detail.isPending}
+      onSubmit={async (payload) => {
+        try {
+          await update.mutateAsync({ petId, payload });
+          toast.success("Đã lưu thông tin bé.");
+          onClose();
+        } catch (error) {
+          toast.error(apiErrorMessage(error, "Chưa lưu được. Vui lòng thử lại."));
+        }
+      }}
+    />
+  );
+}
+
 function MyPets() {
   const petsQuery = useMyPets();
   const pets = petsQuery.data?.content ?? [];
   const createPet = useCreatePet();
   const [adding, setAdding] = React.useState(false);
   const [reporting, setReporting] = React.useState<PetSummary | null>(null);
+  const [editing, setEditing] = React.useState<string | null>(null);
+  const [health, setHealth] = React.useState<PetSummary | null>(null);
+  const [removing, setRemoving] = React.useState<PetSummary | null>(null);
+  const deletePet = useDeletePet();
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10">
@@ -123,7 +160,36 @@ function MyPets() {
                 <div className="flex flex-1 flex-col gap-2 p-4">
                   <div className="flex items-start justify-between gap-2">
                     <h2 className="text-lg font-semibold">{pet.name}</h2>
-                    {pet.healthStatus ? <Badge variant="outline">{petHealthLabel(pet.healthStatus)}</Badge> : null}
+                    <div className="flex items-center gap-1">
+                      {pet.healthStatus ? <Badge variant="outline">{petHealthLabel(pet.healthStatus)}</Badge> : null}
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="ghost" size="icon" className="size-8" aria-label={`Thao tác với ${pet.name}`}>
+                            <MoreVertical aria-hidden />
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem onClick={() => setEditing(pet.petId)}>
+                            <Pencil aria-hidden /> Sửa thông tin, trạng thái
+                          </DropdownMenuItem>
+                          <DropdownMenuItem onClick={() => setHealth(pet)}>
+                            <Stethoscope aria-hidden /> Hồ sơ sức khoẻ
+                          </DropdownMenuItem>
+                          {/* An adopted pet stays on record for its check-ins; the centre handles its exit. */}
+                          {pet.acquisitionType !== "ADOPTED" ? (
+                            <>
+                              <DropdownMenuSeparator />
+                              <DropdownMenuItem
+                                onClick={() => setRemoving(pet)}
+                                className="text-destructive focus:bg-destructive/10 focus:text-destructive"
+                              >
+                                <Trash2 aria-hidden /> Xoá bé
+                              </DropdownMenuItem>
+                            </>
+                          ) : null}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
                   </div>
                   <p className="text-sm text-muted-foreground">
                     {[speciesLabel(pet), breedLabel(pet), petGenderLabel(pet.gender), formatPetAge(pet.age)]
@@ -174,6 +240,40 @@ function MyPets() {
             setAdding(false);
           } catch (error) {
             toast.error(apiErrorMessage(error, "Chưa thêm được bé. Vui lòng thử lại."));
+          }
+        }}
+      />
+
+      {editing ? <EditPetDialog petId={editing} onClose={() => setEditing(null)} /> : null}
+
+      {health ? (
+        <PetHealthDialog
+          petId={health.petId}
+          petName={health.name}
+          open={!!health}
+          onOpenChange={(o) => !o && setHealth(null)}
+        />
+      ) : null}
+
+      <DeleteModal
+        open={!!removing}
+        onOpenChange={(o) => !o && setRemoving(null)}
+        title="Xoá bé khỏi Thú của tôi"
+        description={
+          <>
+            <strong className="text-foreground">{removing?.name}</strong> sẽ không còn ở Thú của tôi và không ai xem được hồ sơ của bé nữa.
+          </>
+        }
+        confirmText="Xoá bé"
+        confirming={deletePet.isPending}
+        onConfirm={async () => {
+          if (!removing) return;
+          try {
+            await deletePet.mutateAsync(removing.petId);
+            toast.success(`Đã xoá ${removing.name}.`);
+            setRemoving(null);
+          } catch (error) {
+            toast.error(apiErrorMessage(error, "Chưa xoá được. Vui lòng thử lại."));
           }
         }}
       />

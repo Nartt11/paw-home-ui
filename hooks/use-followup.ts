@@ -16,7 +16,7 @@ export const followupKeys = {
   form: (token: string) => [...followupKeys.all, "form", token] as const,
   timeline: (applicationId: string) => [...followupKeys.all, "timeline", applicationId] as const,
   alerts: (status?: FollowupAlertStatus) => [...followupKeys.all, "alerts", status ?? "all"] as const,
-  myPets: () => ["pets", "mine"] as const,
+  myPets: () => petKeys.mine(),
 };
 
 export function useFollowupForm(token?: string) {

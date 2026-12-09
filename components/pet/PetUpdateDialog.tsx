@@ -132,7 +132,7 @@ export function PetUpdateDialog({
         <DialogHeader className="px-6 pt-6">
           <DialogTitle>Cập nhật thú cưng</DialogTitle>
           <DialogDescription>
-            Chỉnh sửa thông tin theo đúng payload cập nhật của pet.
+            Thông tin, trạng thái và sức khoẻ của bé.
           </DialogDescription>
         </DialogHeader>
 

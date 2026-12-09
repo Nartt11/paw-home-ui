@@ -29,6 +29,8 @@ export const petKeys = {
     [...petKeys.byOrganizationLists(), organizationId, params] as const,
 
   byUserLists: () => [...petKeys.all, "by-user"] as const,
+  /** GET /users/me/pets, the "Thú của tôi" page (same key as followupKeys.myPets). */
+  mine: () => [...petKeys.all, "mine"] as const,
   byUserList: (userId: string, params: PetListParams) =>
     [...petKeys.byUserLists(), userId, params] as const,
 
@@ -152,6 +154,7 @@ export function useCreatePet() {
       queryClient.invalidateQueries({ queryKey: petKeys.lists() });
       queryClient.invalidateQueries({ queryKey: petKeys.availableLists() });
       queryClient.invalidateQueries({ queryKey: petKeys.byUserLists() });
+      queryClient.invalidateQueries({ queryKey: petKeys.mine() });
       queryClient.invalidateQueries({
         queryKey: petKeys.byOrganizationLists(),
       });
@@ -175,6 +178,7 @@ export function useUpdatePet() {
       queryClient.invalidateQueries({ queryKey: petKeys.lists() });
       queryClient.invalidateQueries({ queryKey: petKeys.availableLists() });
       queryClient.invalidateQueries({ queryKey: petKeys.byUserLists() });
+      queryClient.invalidateQueries({ queryKey: petKeys.mine() });
       queryClient.invalidateQueries({
         queryKey: petKeys.byOrganizationLists(),
       });
@@ -196,6 +200,7 @@ export function useUpdatePetStatus() {
       queryClient.invalidateQueries({ queryKey: petKeys.lists() });
       queryClient.invalidateQueries({ queryKey: petKeys.availableLists() });
       queryClient.invalidateQueries({ queryKey: petKeys.byUserLists() });
+      queryClient.invalidateQueries({ queryKey: petKeys.mine() });
       queryClient.invalidateQueries({
         queryKey: petKeys.byOrganizationLists(),
       });
@@ -244,6 +249,7 @@ export function useDeletePet() {
       queryClient.invalidateQueries({ queryKey: petKeys.lists() });
       queryClient.invalidateQueries({ queryKey: petKeys.availableLists() });
       queryClient.invalidateQueries({ queryKey: petKeys.byUserLists() });
+      queryClient.invalidateQueries({ queryKey: petKeys.mine() });
       queryClient.invalidateQueries({
         queryKey: petKeys.byOrganizationLists(),
       });
