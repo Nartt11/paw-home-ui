@@ -15,6 +15,8 @@ export const userKeys = {
 
   me: () => [...userKeys.all, "me"] as const,
 
+  search: (text: string) => [...userKeys.all, "search", text] as const,
+
   reputations: () => [...userKeys.all, "reputation"] as const,
 
   reputation: (id: string) => [...userKeys.reputations(), id] as const,
@@ -32,6 +34,17 @@ export function useUserDetail(id?: string) {
     queryKey: userKeys.detail(id ?? ""),
     queryFn: () => userService.getUserById(id as string),
     enabled: !!id,
+  });
+}
+
+/** People whose username or display name contains the text; nothing below two characters. */
+export function useUserSearch(text: string) {
+  const query = text.trim();
+  return useQuery({
+    queryKey: userKeys.search(query),
+    queryFn: () => userService.searchUsers(query),
+    enabled: query.length >= 2,
+    staleTime: 30_000,
   });
 }
 

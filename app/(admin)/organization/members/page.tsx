@@ -1,30 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { useRouter } from "next/navigation";
-import { useForm, Controller } from "react-hook-form";
+import { useForm, useWatch, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { toast } from "sonner";
-import { 
-  Plus, 
-  Trash2, 
-  Shield, 
-  UserCheck, 
-  Mail, 
-  Users, 
-  MoreVertical, 
-  RefreshCw
-} from "lucide-react";
+import { Trash2, Shield, Users, MoreVertical, RefreshCw, X } from "lucide-react";
 
 import TitlePerPage from "@/components/common/admin/TitlePerPage";
 import { PageControls } from "@/components/common/PageControl";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
   Table,
   TableBody,
@@ -51,7 +39,6 @@ import {
 import {
   Select,
   SelectContent,
-  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
@@ -72,16 +59,21 @@ import RequireAuth from "@/components/auth/RequireAuth";
 import { ORGANIZATION_ROLES } from "@/constants/roles";
 import { DeleteModal } from "@/components/common/admin/DeleteModal";
 import { organizationRoleBadge, organizationRoleLabel } from "@/lib/organization-display";
+import { UserAvatar, UserSearch } from "@/components/user/UserSearch";
+import { formatDate } from "@/lib/datetime";
+import type { OrganizationMemberRow } from "@/types/organization.type";
 
 // Form schemas
 const addMemberSchema = z.object({
-  email: z.string().min(1, "Vui lòng nhập email").email("Email không hợp lệ"),
+  userId: z.string().min(1, "Chọn người cần thêm"),
+  displayName: z.string(),
   role: z.enum(["STAFF", "VET"]),
 });
 type AddMemberFormValues = z.infer<typeof addMemberSchema>;
 
+// The backend lets an owner give STAFF or VET only; ownership is not handed over here.
 const editRoleSchema = z.object({
-  role: z.enum(["OWNER", "STAFF", "VET"]),
+  role: z.enum(["STAFF", "VET"]),
 });
 type EditRoleFormValues = z.infer<typeof editRoleSchema>;
 
@@ -89,8 +81,6 @@ function getErrorMessage(error: unknown) {
   return error instanceof Error ? error.message : "Có lỗi xảy ra";
 }
 
-/** What removing a member needs from a row; older rows spell the id user_id. */
-type MemberToRemove = { userId?: string; user_id?: string; fullName?: string; username?: string };
 
 function roleBadge(role?: string) {
   return (
@@ -101,15 +91,14 @@ function roleBadge(role?: string) {
 }
 
 export default function OrganizationMembersPage() {
-  const router = useRouter();
   const [page, setPage] = React.useState(0);
   const [size, setSize] = React.useState(10);
 
   // Modal Dialog states
   const [addOpen, setAddOpen] = React.useState(false);
   const [editRoleOpen, setEditRoleOpen] = React.useState(false);
-  const [selectedMember, setSelectedMember] = React.useState<any | null>(null);
-  const [removeTarget, setRemoveTarget] = React.useState<MemberToRemove | null>(null);
+  const [selectedMember, setSelectedMember] = React.useState<OrganizationMemberRow | null>(null);
+  const [removeTarget, setRemoveTarget] = React.useState<OrganizationMemberRow | null>(null);
 
   // Auth Context
   const { data: currentUser } = useCurrentUser();
@@ -135,10 +124,14 @@ export default function OrganizationMembersPage() {
   const addForm = useForm<AddMemberFormValues>({
     resolver: zodResolver(addMemberSchema),
     defaultValues: {
-      email: "",
+      userId: "",
+      displayName: "",
       role: "STAFF",
     },
   });
+
+  const addUserId = useWatch({ control: addForm.control, name: "userId" });
+  const addDisplayName = useWatch({ control: addForm.control, name: "displayName" });
 
   const editForm = useForm<EditRoleFormValues>({
     resolver: zodResolver(editRoleSchema),
@@ -150,16 +143,17 @@ export default function OrganizationMembersPage() {
   // Dialog callbacks
   const handleOpenAddDialog = React.useCallback(() => {
     addForm.reset({
-      email: "",
+      userId: "",
+      displayName: "",
       role: "STAFF",
     });
     setAddOpen(true);
   }, [addForm]);
 
-  const handleOpenEditRoleDialog = React.useCallback((member: any) => {
+  const handleOpenEditRoleDialog = React.useCallback((member: OrganizationMemberRow) => {
     setSelectedMember(member);
     editForm.reset({
-      role: (member.role || member.organizationRole || "STAFF") as "OWNER" | "STAFF" | "VET",
+      role: member.role === "VET" ? "VET" : "STAFF",
     });
     setEditRoleOpen(true);
   }, [editForm]);
@@ -170,7 +164,7 @@ export default function OrganizationMembersPage() {
       await addMemberMutation.mutateAsync({
         id: activeOrgId,
         payload: {
-          email: values.email,
+          userId: values.userId,
           role: values.role,
         },
       });
@@ -183,11 +177,10 @@ export default function OrganizationMembersPage() {
 
   const handleEditRoleSubmit = editForm.handleSubmit(async (values) => {
     if (!activeOrgId || !selectedMember) return;
-    const targetUserId = selectedMember.userId || selectedMember.user_id;
     try {
       await updateRoleMutation.mutateAsync({
         id: activeOrgId,
-        userId: targetUserId,
+        userId: selectedMember.userId,
         payload: {
           role: values.role,
         },
@@ -200,10 +193,10 @@ export default function OrganizationMembersPage() {
   });
 
   // Same confirmation dialog as every other destructive action in the admin.
-  const handleRemoveMember = React.useCallback((member: MemberToRemove) => setRemoveTarget(member), []);
+  const handleRemoveMember = React.useCallback((member: OrganizationMemberRow) => setRemoveTarget(member), []);
 
   const handleConfirmRemove = React.useCallback(async () => {
-    const userId = removeTarget?.userId || removeTarget?.user_id;
+    const userId = removeTarget?.userId;
     if (!activeOrgId || !userId) return;
     try {
       await removeMemberMutation.mutateAsync({ id: activeOrgId, userId });
@@ -268,66 +261,55 @@ export default function OrganizationMembersPage() {
                 <TableHeader className="bg-muted/40">
                   <TableRow>
                     <TableHead className="w-1/3">Thành viên</TableHead>
-                    <TableHead>Email</TableHead>
-                    <TableHead>Số điện thoại</TableHead>
+                    <TableHead>Ngày tham gia</TableHead>
                     <TableHead className="w-32">Vai trò</TableHead>
                     {canManage && <TableHead className="w-20 text-right"></TableHead>}
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {membersQuery.isPending ? (
-                    <AdminTableSkeletonRows columnCount={canManage ? 5 : 4} rowCount={4} />
+                    <AdminTableSkeletonRows columnCount={canManage ? 4 : 3} rowCount={4} />
                   ) : members.length === 0 ? (
                     <AdminTableEmptyRow
-                      colSpan={canManage ? 5 : 4}
+                      colSpan={canManage ? 4 : 3}
                       title="Chưa có thành viên nào"
                       description="Chưa có người dùng nào trực thuộc tổ chức này."
                     />
                   ) : (
-                    members.map((member: any) => {
-                      const memberUserId = member.userId || member.user_id;
-                      const isSelf = memberUserId === currentUser?.userId;
+                    members.map((member) => {
+                      const isSelf = member.userId === currentUser?.userId;
+                      // The owner is not edited or removed from this page.
+                      const isOwner = member.role === ORGANIZATION_ROLES.OWNER;
 
                       return (
-                        <TableRow key={memberUserId} className="hover:bg-muted/30">
+                        <TableRow key={member.userId} className="hover:bg-muted/30">
                           <TableCell className="align-middle">
                             <div className="flex items-center gap-3">
-                              <Avatar className="h-9 w-9">
-                                <AvatarImage src={member.avatarUrl} alt={member.fullName || member.username} />
-                                <AvatarFallback className="bg-muted text-xs font-semibold">
-                                  {(member.fullName || member.username || "?").substring(0, 2).toUpperCase()}
-                                </AvatarFallback>
-                              </Avatar>
+                              <UserAvatar name={member.username} />
                               <div>
                                 <div className="font-semibold text-foreground flex items-center gap-1.5">
-                                  {member.fullName || member.username || "Chưa cập nhật"}
+                                  @{member.username}
                                   {isSelf && (
                                     <span className="text-[10px] bg-primary/10 text-primary px-1.5 py-0.5 rounded font-normal">
                                       Bạn
                                     </span>
                                   )}
                                 </div>
-                                <div className="text-xs text-muted-foreground">
-                                  {member.email || (member.username ? `@${member.username}` : "")}
-                                </div>
                               </div>
                             </div>
                           </TableCell>
                           <TableCell className="align-middle text-muted-foreground text-sm">
-                            {member.email || "—"}
-                          </TableCell>
-                          <TableCell className="align-middle text-muted-foreground text-sm">
-                            {member.phone || "—"}
+                            {member.joinedAt ? formatDate(member.joinedAt) : "—"}
                           </TableCell>
                           <TableCell className="align-middle">
-                            {roleBadge(member.role || member.organizationRole)}
+                            {roleBadge(member.role)}
                           </TableCell>
                           {canManage && (
                             <TableCell className="align-middle text-right">
-                              {!isSelf && (
+                              {!isSelf && !isOwner && (
                                 <DropdownMenu>
                                   <DropdownMenuTrigger asChild>
-                                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full">
+                                    <Button variant="ghost" size="icon" className="h-8 w-8 rounded-full" aria-label={`Thao tác với @${member.username}`}>
                                       <MoreVertical className="h-4 w-4" />
                                     </Button>
                                   </DropdownMenuTrigger>
@@ -375,25 +357,43 @@ export default function OrganizationMembersPage() {
             <DialogHeader>
               <DialogTitle>Thêm thành viên</DialogTitle>
               <DialogDescription>
-                Nhập email của người dùng bạn muốn thêm vào tổ chức cứu trợ.
+                Tìm người dùng theo tên hoặc tên đăng nhập, chọn họ rồi chọn vai trò trong trung tâm.
               </DialogDescription>
             </DialogHeader>
             <form onSubmit={handleAddMemberSubmit} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="add-email">Email người dùng</Label>
-                <div className="relative">
-                  <Mail className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    id="add-email"
-                    type="email"
-                    placeholder="example@gmail.com"
-                    className="pl-9"
-                    disabled={addMemberMutation.isPending}
-                    {...addForm.register("email")}
+                <Label htmlFor="add-member-search">Người dùng</Label>
+                {addUserId ? (
+                  <div className="flex items-center gap-3 rounded-xl border px-3 py-2">
+                    <UserAvatar name={addDisplayName} />
+                    <span className="min-w-0 flex-1 truncate text-sm font-medium">{addDisplayName}</span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="size-8"
+                      aria-label="Chọn người khác"
+                      disabled={addMemberMutation.isPending}
+                      onClick={() => {
+                        addForm.setValue("userId", "");
+                        addForm.setValue("displayName", "");
+                      }}
+                    >
+                      <X />
+                    </Button>
+                  </div>
+                ) : (
+                  <UserSearch
+                    id="add-member-search"
+                    excludeIds={members.map((m) => m.userId)}
+                    onPick={(user) => {
+                      addForm.setValue("userId", user.userId, { shouldValidate: true });
+                      addForm.setValue("displayName", `${user.fullName || user.username} (@${user.username})`);
+                    }}
                   />
-                </div>
-                {addForm.formState.errors.email && (
-                  <p className="text-xs text-destructive">{addForm.formState.errors.email.message}</p>
+                )}
+                {addForm.formState.errors.userId && (
+                  <p className="text-xs text-destructive">{addForm.formState.errors.userId.message}</p>
                 )}
               </div>
 
@@ -446,7 +446,7 @@ export default function OrganizationMembersPage() {
             <DialogHeader>
               <DialogTitle>Thay đổi vai trò</DialogTitle>
               <DialogDescription>
-                Cập nhật vai trò của thành viên <strong className="text-foreground">{selectedMember?.fullName || selectedMember?.username}</strong>.
+                Cập nhật vai trò của thành viên <strong className="text-foreground">@{selectedMember?.username}</strong>.
               </DialogDescription>
             </DialogHeader>
             <form onSubmit={handleEditRoleSubmit} className="space-y-4">
@@ -467,7 +467,6 @@ export default function OrganizationMembersPage() {
                       <SelectContent>
                         <SelectItem value="STAFF">Nhân viên (STAFF)</SelectItem>
                         <SelectItem value="VET">Bác sĩ thú y (VET)</SelectItem>
-                        <SelectItem value="OWNER">Chủ sở hữu (OWNER)</SelectItem>
                       </SelectContent>
                     </Select>
                   )}
@@ -500,7 +499,7 @@ export default function OrganizationMembersPage() {
           title="Xóa thành viên"
           description={
             <>
-              <strong className="text-foreground">{removeTarget?.fullName || removeTarget?.username || "Thành viên này"}</strong>{" "}
+              <strong className="text-foreground">{removeTarget ? `@${removeTarget.username}` : "Thành viên này"}</strong>{" "}
               sẽ rời tổ chức và mất quyền truy cập các trang quản lý của trung tâm.
             </>
           }

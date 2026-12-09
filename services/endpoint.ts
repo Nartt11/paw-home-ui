@@ -17,6 +17,7 @@ export const apiEndpoints = {
     root: "/users",
     byId: (id: string) => byId("/users", id),
     me: "/users/me",
+    search: "/users/search",
     profile: "/users/me/profile",
     reputation: (id: string) => `/users/${id}/reputation`,
     myRescueCases: "/users/me/rescue-cases",

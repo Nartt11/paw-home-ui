@@ -31,6 +31,14 @@ export interface User extends UserSummary {
   createdAt: string;
   updatedAt: string;
 }
+/** GET /users/search: what anyone signed in may see about another person. */
+export interface UserPublicSearch {
+  userId: string;
+  username: string;
+  fullName?: string | null;
+  avatarUrl?: string | null;
+}
+
 export interface UserListParams {
   page?: number;
   pageSize?: number;

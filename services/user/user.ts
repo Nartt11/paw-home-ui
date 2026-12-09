@@ -3,6 +3,7 @@ import type {
   User,
   UserSummary,
   UserListParams,
+  UserPublicSearch,
   ProfileUpdatePayload,
 } from "@/types/user.type";
 import type { UserReputation } from "@/types/reputation.type";
@@ -25,6 +26,13 @@ const userService = {
   // GET /api/v1/users/{id} - Get user by ID
   async getUserById(id: string): Promise<User> {
     return await http.get<User>(apiEndpoints.users.byId(id));
+  },
+
+  // GET /api/v1/users/search - active people whose username or display name contains the text
+  async searchUsers(search: string, pageSize = 8): Promise<PaginatedResponse<UserPublicSearch>> {
+    return http.get<PaginatedResponse<UserPublicSearch>>(apiEndpoints.users.search, {
+      params: { search, page: 0, pageSize },
+    });
   },
 
   // GET /api/v1/users/{id}/reputation - Get user reputation

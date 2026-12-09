@@ -6,7 +6,8 @@ import type {
   OrganizationMarkerParams,
   OrganizationStatus,
   OrganizationUpdatePayload,
-  MyOrganizationResponse,
+  AddOrganizationMemberPayload,
+  UpdateOrganizationMemberRolePayload,
 } from "@/types/organization.type";
 import organizationService from "@/services/organization";
 
@@ -212,7 +213,7 @@ export function useAddOrganizationMember() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: { email: string; role: string } }) =>
+    mutationFn: ({ id, payload }: { id: string; payload: AddOrganizationMemberPayload }) =>
       organizationService.addMember(id, payload),
 
     onSuccess: (data, variables) => {
@@ -230,7 +231,7 @@ export function useUpdateOrganizationMemberRole() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, userId, payload }: { id: string; userId: string; payload: { role: string } }) =>
+    mutationFn: ({ id, userId, payload }: { id: string; userId: string; payload: UpdateOrganizationMemberRolePayload }) =>
       organizationService.updateMemberRole(id, userId, payload),
 
     onSuccess: (data, variables) => {

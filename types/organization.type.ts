@@ -70,6 +70,28 @@ export interface OrganizationMember {
   status?: string;
 }
 
+/** GET /organizations/{id}/members: one row. The backend sends the username, not the display name. */
+export interface OrganizationMemberRow {
+  organizationId: string;
+  organizationName?: string;
+  userId: string;
+  username: string;
+  role: string;
+  status?: string;
+  joinedAt?: string;
+}
+
+/** POST /organizations/{id}/members (owner only). The person is chosen by id. */
+export interface AddOrganizationMemberPayload {
+  userId: string;
+  role: "STAFF" | "VET";
+}
+
+/** PATCH /organizations/{id}/members/{userId} (owner only). */
+export interface UpdateOrganizationMemberRolePayload {
+  role: "STAFF" | "VET";
+}
+
 export interface OrganizationCreatePayload {
   name: string;
   description: string;
