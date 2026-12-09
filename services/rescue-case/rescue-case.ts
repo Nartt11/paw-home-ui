@@ -176,8 +176,8 @@ const rescueService = {
   },
 
   // POST /api/v1/rescue-cases/completions/{id}/approve - Approve rescue case completion
-  async approveRescueCompletion(id: string): Promise<any> {
-    return await http.post<any, void>(
+  async approveRescueCompletion(id: string): Promise<RescueCompletion> {
+    return await http.post<RescueCompletion, void>(
       apiEndpoints.rescueCases.approveCompletion(id),
     );
   },

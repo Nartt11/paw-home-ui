@@ -29,6 +29,7 @@ import GridSkeleton from "@/components/pet/GridSkeleton";
 import PetCard from "@/components/pet/PetCard";
 import { APP_ROUTES } from "@/constants/routes";
 import { useActiveBanners } from "@/hooks/use-banner";
+import type { Banner } from "@/types/banner.type";
 import {
   getOptionalSearchParam,
   useListUrlState,
@@ -126,7 +127,7 @@ export default function AdoptionPage() {
     [activeBannersQuery.data],
   );
 
-  const defaultBanner = React.useMemo(
+  const defaultBanner = React.useMemo<Banner>(
     () => ({
       bannerId: "default",
       title: "Mở cửa trái tim cho một người bạn bốn chân đang chờ được yêu thương.",
@@ -134,11 +135,17 @@ export default function AdoptionPage() {
         "Khám phá danh sách thú cưng đang sẵn sàng nhận nuôi, lọc nhanh theo nhu cầu của bạn và bắt đầu hành trình đem một mái ấm mới đến cho các bé.",
       mediaUrl:
         "https://images.unsplash.com/photo-1517849845537-4d257902454a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=1600",
+      mediaId: "",
       linkUrl: "#pet-list",
+      linkType: "INTERNAL",
       targetPage: PUBLIC_BANNER_TARGETS.ADOPTION,
       displayOrder: 0,
-      isActive: true,
-    } as any),
+      startDate: "",
+      endDate: "",
+      active: true,
+      createdAt: "",
+      updatedAt: "",
+    }),
     [],
   );
 
@@ -159,9 +166,12 @@ export default function AdoptionPage() {
     return () => window.clearInterval(timer);
   }, [banners.length]);
 
-  React.useEffect(() => {
+  // A different set of banners starts again from the first one (adjusted while rendering, not in an effect).
+  const [bannerCount, setBannerCount] = React.useState(banners.length);
+  if (bannerCount !== banners.length) {
+    setBannerCount(banners.length);
     setCurrentIndex(0);
-  }, [banners.length]);
+  }
 
   const normalizedIndex = banners.length > 0 ? currentIndex % banners.length : 0;
   const currentBanner = banners[normalizedIndex];
