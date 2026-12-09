@@ -12,6 +12,8 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { FriendButton } from "@/components/user/FriendButton";
+import { UserSearch } from "@/components/user/UserSearch";
 import { Textarea } from "@/components/ui/textarea";
 import { APP_ROUTES } from "@/constants/routes";
 import {
@@ -221,7 +223,7 @@ function Thread({ conversation, myId, onBack }: { conversation: ConversationSumm
   );
 }
 
-function FriendsTab({ onOpenConversation }: { onOpenConversation: (id: string) => void }) {
+function FriendsTab({ myId, onOpenConversation }: { myId?: string; onOpenConversation: (id: string) => void }) {
   const [search, setSearch] = React.useState("");
   const friends = useFriends(search);
   const pending = usePendingFriendRequests();
@@ -251,7 +253,12 @@ function FriendsTab({ onOpenConversation }: { onOpenConversation: (id: string) =
                   {r.requesterAvatarUrl ? <AvatarImage src={r.requesterAvatarUrl} alt="" /> : null}
                   <AvatarFallback>{initials(r.requesterName)}</AvatarFallback>
                 </Avatar>
-                <span className="min-w-0 flex-1 truncate text-sm font-medium">{r.requesterName || "Người dùng PawHome"}</span>
+                <Link
+                  href={APP_ROUTES.userProfile(r.requesterId)}
+                  className="min-w-0 flex-1 truncate text-sm font-medium hover:underline"
+                >
+                  {r.requesterName || "Người dùng PawHome"}
+                </Link>
                 <Button
                   size="icon"
                   className="size-8"
@@ -278,13 +285,23 @@ function FriendsTab({ onOpenConversation }: { onOpenConversation: (id: string) =
       ) : null}
 
       <section className="space-y-2">
+        <h3 className="px-1 text-xs font-semibold uppercase text-muted-foreground">Tìm người để kết bạn</h3>
+        <UserSearch
+          placeholder="Tên hoặc tên đăng nhập"
+          excludeIds={[...(myId ? [myId] : []), ...(friends.data?.items ?? []).map((f) => f.userId)]}
+          renderAction={(user) => <FriendButton userId={user.userId} size="sm" />}
+        />
+      </section>
+
+      <section className="space-y-2">
+        <h3 className="px-1 text-xs font-semibold uppercase text-muted-foreground">Bạn bè của tôi</h3>
         <Input placeholder="Tìm bạn bè" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Tìm bạn bè" />
         {friends.isPending ? (
           <p className="px-1 text-sm text-muted-foreground">Đang tải...</p>
         ) : (friends.data?.items ?? []).length === 0 ? (
           <p className="px-1 py-6 text-center text-sm text-muted-foreground">
             <UserPlus className="mx-auto mb-2 size-6" aria-hidden />
-            Chưa có bạn bè. Kết bạn với người bạn cùng cứu hộ để nhắn tin nhanh hơn.
+            Chưa có bạn bè. Tìm người bạn cùng cứu hộ ở ô phía trên để kết bạn và nhắn tin nhanh hơn.
           </p>
         ) : (
           <ul className="space-y-1">
@@ -294,7 +311,12 @@ function FriendsTab({ onOpenConversation }: { onOpenConversation: (id: string) =
                   {f.avatarUrl ? <AvatarImage src={f.avatarUrl} alt="" /> : null}
                   <AvatarFallback>{initials(f.fullName)}</AvatarFallback>
                 </Avatar>
-                <span className="min-w-0 flex-1 truncate text-sm font-medium">{f.fullName || f.username}</span>
+                <Link
+                  href={APP_ROUTES.userProfile(f.userId)}
+                  className="min-w-0 flex-1 truncate text-sm font-medium hover:underline"
+                >
+                  {f.fullName || f.username}
+                </Link>
                 <Button size="sm" variant="outline" onClick={() => message(f.userId)} disabled={start.isPending}>
                   <MessageCircle /> Nhắn
                 </Button>
@@ -351,7 +373,7 @@ function Messages() {
               )}
             </TabsContent>
             <TabsContent value="friends" className="min-h-0 flex-1 overflow-y-auto py-2">
-              <FriendsTab onOpenConversation={(id) => open(id)} />
+              <FriendsTab myId={me?.userId} onOpenConversation={(id) => open(id)} />
             </TabsContent>
           </Tabs>
         </aside>
