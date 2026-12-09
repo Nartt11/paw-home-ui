@@ -14,6 +14,7 @@ import { APP_ROUTES } from "@/constants/routes";
 import { usePostDetail } from "@/hooks/use-post";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { PostAnalysisReview } from "@/components/post/PostAnalysisReview";
+import { StartChatButton } from "@/components/chat/ChatButtons";
 
 /** One post on its own page: this is where a shared link lands, signed in or not. */
 export default function CommunityPostPage() {
@@ -48,6 +49,15 @@ export default function CommunityPostPage() {
               onOpenCase={setOpenCaseId}
               defaultCommentsOpen
             />
+            {me && !isAuthor ? (
+              <div className="flex justify-end">
+                <StartChatButton
+                  // One general conversation per pair of people: the same one opens from anywhere.
+                  payload={{ type: "GENERAL", participantId: postQuery.data.authorId }}
+                  label={`Nhắn cho ${postQuery.data.authorName}`}
+                />
+              </div>
+            ) : null}
           </div>
         )}
       </div>

@@ -27,6 +27,7 @@ import { APP_ROUTES } from "@/constants/routes";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { usePetMatch } from "@/hooks/use-matching";
 import { PetMatchCard } from "@/components/matching/PetMatchCard";
+import { StartChatButton } from "@/components/chat/ChatButtons";
 import { Checkbox } from "@/components/ui/checkbox";
 import adoptionService from "@/services/adoption/adoption";
 import petService, { petDetailsService } from "@/services/pet/pet";
@@ -608,7 +609,13 @@ export default function AdoptionPetDetailPage() {
                     )}
                     <div>
                       <h4 className="text-sm font-bold text-slate-900">
-                        {pet.owner.name}
+                        {pet.owner.ownerType === "USER" && pet.owner.ownerId ? (
+                          <Link href={APP_ROUTES.userProfile(pet.owner.ownerId)} className="hover:underline">
+                            {pet.owner.name}
+                          </Link>
+                        ) : (
+                          pet.owner.name
+                        )}
                       </h4>
                       <p className="text-xs text-slate-500">
                         Chủ sở hữu
@@ -661,6 +668,15 @@ export default function AdoptionPetDetailPage() {
                       </p>
                     )}
                   </div>
+
+                  {/* A person's pet: write to them here. A centre's pet is contacted through the centre above. */}
+                  {signedIn && pet.owner.ownerType === "USER" && pet.owner.ownerId && pet.owner.ownerId !== currentUserQuery.data?.userId ? (
+                    <StartChatButton
+                      // One general conversation per pair of people: the same one opens from anywhere.
+                      payload={{ type: "GENERAL", participantId: pet.owner.ownerId }}
+                      label={`Nhắn cho ${pet.owner.name}`}
+                    />
+                  ) : null}
                 </CardContent>
               </Card>
             ) : null}
