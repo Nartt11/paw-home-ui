@@ -24,6 +24,7 @@ import {
 
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { ProfileForm } from "@/components/user/ProfileForm";
+import { ReputationCard } from "@/components/user/ReputationCard";
 import { AdopterProfileForm } from "@/components/matching/AdopterProfileForm";
 import { useCreateOrganization, useMyOrganization } from "@/hooks/use-organization";
 import { OrganizationFormDialog } from "@/components/organization/OrganizationFormDialog";
@@ -99,6 +100,7 @@ function MyProfileContent() {
           <p className="text-sm text-muted-foreground">Tên hiển thị, ảnh và cách liên hệ với bạn.</p>
         </div>
         <Separator />
+        <ReputationCard userId={currentUser?.userId} explain />
         <ProfileForm />
       </div>
     );
