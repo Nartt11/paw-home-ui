@@ -87,9 +87,12 @@ export function PostCard({
           <AvatarFallback>{initial}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-foreground">
+          <Link
+            href={APP_ROUTES.userProfile(post.authorId)}
+            className="block truncate text-sm font-semibold text-foreground hover:underline"
+          >
             {post.authorName}
-          </p>
+          </Link>
           <p className="text-xs text-muted-foreground">
             {formatRelativeTime(post.createdAt)}
           </p>

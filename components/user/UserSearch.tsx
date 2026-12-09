@@ -12,11 +12,21 @@ export function userInitial(name?: string | null) {
   return (name ?? "?").trim().split(/\s+/).slice(-1)[0]?.charAt(0).toUpperCase() || "?";
 }
 
-export function UserAvatar({ name, url, className }: { name?: string | null; url?: string | null; className?: string }) {
+export function UserAvatar({
+  name,
+  url,
+  className,
+  fallbackClassName,
+}: {
+  name?: string | null;
+  url?: string | null;
+  className?: string;
+  fallbackClassName?: string;
+}) {
   return (
     <Avatar className={className ?? "size-9"}>
       {url ? <AvatarImage src={url} alt="" /> : null}
-      <AvatarFallback>{userInitial(name)}</AvatarFallback>
+      <AvatarFallback className={fallbackClassName}>{userInitial(name)}</AvatarFallback>
     </Avatar>
   );
 }

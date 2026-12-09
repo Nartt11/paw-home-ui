@@ -20,6 +20,8 @@ export const APP_ROUTES = {
   LOGIN: "/dang-nhap",
   SIGNUP: "/dang-ki",
   PROFILE: "/trang-ca-nhan",
+  /** Another person's page: who they are, their reputation, message or add them. */
+  userProfile: (userId: string) => `/nguoi-dung/${userId}`,
 
   // admin
   DASHBOARD: "/dashboard",
