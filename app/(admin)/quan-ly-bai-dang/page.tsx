@@ -10,6 +10,7 @@ import { PageControls } from "@/components/common/PageControl";
 import { PostDetailSheet } from "@/components/post/PostDetailSheet";
 import { PostFormDialog, type PostFormValues } from "@/components/post/PostFormDialog";
 import { PostModerationList } from "@/components/post/PostModerationList";
+import { ScamReviewQueue } from "@/components/post/ScamReviewQueue";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -77,6 +78,8 @@ export default function PostManagementPage() {
   const category = isCategory(categoryParam) ? categoryParam : undefined;
   const needsRescue = searchParams.get("needsRescue") === "true";
   const hasOpenCase = searchParams.get("openCase") === "true";
+  // the queue of posts flagged as possible scams replaces the list
+  const scamQueue = searchParams.get("risk") === "1";
   const sortParam = getOptionalSearchParam(searchParams.get("sort"));
   const sort: PostSortKey = isSort(sortParam) ? sortParam : "newest";
   const filtered = !!(q || category || needsRescue || hasOpenCase);
@@ -161,8 +164,12 @@ export default function PostManagementPage() {
 
       <div className="space-y-3">
         <Tabs
-          value={category ?? "ALL"}
-          onValueChange={(value) => setParams({ category: value === "ALL" ? undefined : value, page: 0 })}
+          value={scamQueue ? "SCAM" : (category ?? "ALL")}
+          onValueChange={(value) =>
+            value === "SCAM"
+              ? setParams({ risk: "1", category: undefined, page: 0 })
+              : setParams({ risk: undefined, category: value === "ALL" ? undefined : value, page: 0 })
+          }
         >
           <div className="-mx-4 overflow-x-auto overflow-y-hidden px-4 sm:mx-0 sm:px-0">
             <TabsList>
@@ -172,11 +179,16 @@ export default function PostManagementPage() {
                   {POST_CATEGORY_LABEL[value]}
                 </TabsTrigger>
               ))}
+              <TabsTrigger value="SCAM" className="text-red-700 data-[state=active]:text-red-700">
+                Nghi lừa đảo
+              </TabsTrigger>
             </TabsList>
           </div>
         </Tabs>
 
-        <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
+        {scamQueue ? <ScamReviewQueue onOpen={setSelectedId} /> : null}
+
+        <div className={cn("flex flex-col gap-2 lg:flex-row lg:items-center", scamQueue && "hidden")}>
           <div className="relative flex-1 lg:max-w-md">
             <SearchIcon className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" aria-hidden />
             <Input
@@ -218,7 +230,7 @@ export default function PostManagementPage() {
           </div>
         </div>
 
-        <div className="flex min-h-8 items-center justify-between gap-2 text-sm text-muted-foreground">
+        <div className={cn("flex min-h-8 items-center justify-between gap-2 text-sm text-muted-foreground", scamQueue && "hidden")}>
           <span aria-live="polite">
             {data ? `${data.totalElements.toLocaleString("vi-VN")} bài đăng` : " "}
           </span>
@@ -231,25 +243,29 @@ export default function PostManagementPage() {
         </div>
       </div>
 
-      <PostModerationList
-        data={data?.content ?? []}
-        loading={listQuery.isFetching}
-        selectedId={selectedId}
-        emptyTitle={filtered ? "Không có bài đăng khớp bộ lọc" : "Chưa có bài đăng"}
-        emptyDescription={filtered ? "Thử đổi bộ lọc hoặc từ khóa tìm kiếm." : "Bài đăng của cộng đồng sẽ xuất hiện tại đây."}
-        onOpen={setSelectedId}
-        onEdit={setEditId}
-        onDelete={setDeleteId}
-      />
+      {scamQueue ? null : (
+        <>
+          <PostModerationList
+            data={data?.content ?? []}
+            loading={listQuery.isFetching}
+            selectedId={selectedId}
+            emptyTitle={filtered ? "Không có bài đăng khớp bộ lọc" : "Chưa có bài đăng"}
+            emptyDescription={filtered ? "Thử đổi bộ lọc hoặc từ khóa tìm kiếm." : "Bài đăng của cộng đồng sẽ xuất hiện tại đây."}
+            onOpen={setSelectedId}
+            onEdit={setEditId}
+            onDelete={setDeleteId}
+          />
 
-      <PageControls
-        page={data?.page ?? page}
-        pageSize={data?.size ?? size}
-        totalPages={data?.totalPages ?? 1}
-        totalItems={data?.totalElements ?? 0}
-        onPageChange={setPage}
-        onPageSizeChange={setSize}
-      />
+          <PageControls
+            page={data?.page ?? page}
+            pageSize={data?.size ?? size}
+            totalPages={data?.totalPages ?? 1}
+            totalItems={data?.totalElements ?? 0}
+            onPageChange={setPage}
+            onPageSizeChange={setSize}
+          />
+        </>
+      )}
 
       <PostDetailSheet
         open={!!selectedId}
