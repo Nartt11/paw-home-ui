@@ -135,6 +135,7 @@ export const apiEndpoints = {
     root: "/posts",
     byId: (id: string) => byId("/posts", id),
     feed: "/posts/feed",
+    forYou: "/posts/feed/for-you",
     comments: (postId: string) => `/posts/${postId}/comments`,
     like: (postId: string) => `/posts/${postId}/like`,
     analysis: (postId: string) => `/posts/${postId}/analysis`,
@@ -194,6 +195,12 @@ export const apiEndpoints = {
     ai: {
       metrics: "/admin/ai/post-analysis/metrics",
       model: "/admin/ai/post-analysis/model",
+    },
+    postRisk: {
+      list: "/admin/posts/risk",
+      metrics: "/admin/posts/risk/metrics",
+      byPost: (postId: string) => `/admin/posts/${postId}/risk`,
+      reassess: (postId: string) => `/admin/posts/${postId}/risk/reassess`,
     },
     dashboard: {
       overview: "/admin/dashboard/overview",

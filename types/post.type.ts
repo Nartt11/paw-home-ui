@@ -51,7 +51,13 @@ export interface PostSummary {
   likedByMe?: boolean;
   createdAt: string;
   imageUrls?: string[];
+  /** The post asks readers for money: show the PawHome payment reminder (hidden once an admin cleared it). */
+  paymentNotice?: boolean;
+  /** Only in the "for you" feed: why the post is shown. */
+  reasons?: FeedReason[];
 }
+
+export type FeedReason = "NEEDS_HELP" | "LIKE_YOUR_LIKES" | "NEAR_YOU" | "POPULAR" | "NEW";
 
 export interface Post extends PostSummary {
   rescueCaseId?: string;

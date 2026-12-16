@@ -10,6 +10,7 @@ import { z } from "zod";
 import TitlePerPage from "@/components/common/admin/TitlePerPage";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ScamRiskMetricsCard } from "@/components/post/ScamRiskMetricsCard";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Select,
@@ -188,6 +189,8 @@ export function AiSettings() {
           </Table>
         </CardContent>
       </Card>
+
+      <ScamRiskMetricsCard />
     </div>
   );
 }

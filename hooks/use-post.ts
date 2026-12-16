@@ -37,8 +37,9 @@ export function usePosts(params: PostListParams) {
 
 type FeedCursor = { cursor: string; cursorId?: string } | undefined;
 
-export function usePostFeed(params: Omit<PostFeedParams, "cursor" | "cursorId">) {
+export function usePostFeed(params: Omit<PostFeedParams, "cursor" | "cursorId">, enabled = true) {
   return useInfiniteQuery({
+    enabled,
     queryKey: postKeys.feed(params as PostFeedParams),
     queryFn: ({ pageParam }) =>
       postService.getPostFeed({
@@ -52,6 +53,18 @@ export function usePostFeed(params: Omit<PostFeedParams, "cursor" | "cursorId">)
       lastPage.hasMore && lastPage.nextCursor
         ? { cursor: lastPage.nextCursor, cursorId: lastPage.nextCursorId }
         : undefined,
+  });
+}
+
+/** "For you": posts ranked by the backend for this viewer (place, likes, open cases, scam risk). */
+export function useForYouFeed(pageSize: number, enabled = true) {
+  return useInfiniteQuery({
+    enabled,
+    // under feeds(), so a like updates this list too
+    queryKey: [...postKeys.feeds(), "for-you", pageSize] as const,
+    queryFn: ({ pageParam }) => postService.getForYouFeed(pageParam, pageSize),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) => (lastPage.hasMore ? (lastPage.page ?? 0) + 1 : undefined),
   });
 }
 

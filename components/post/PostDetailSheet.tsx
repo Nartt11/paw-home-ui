@@ -4,6 +4,7 @@ import { EllipsisVerticalIcon, HeartIcon, LifeBuoyIcon, MessageCircleIcon, Penci
 
 import { CommentSection } from "@/components/community/CommentSection";
 import { PostAnalysisPanel } from "@/components/post/PostAnalysisPanel";
+import { PostRiskPanel } from "@/components/post/PostRiskPanel";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -17,6 +18,7 @@ import { Separator } from "@/components/ui/separator";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { POST_CATEGORY_LABEL } from "@/constants/post";
+import { usePostRisk } from "@/hooks/use-post-risk";
 import { formatDateTime } from "@/lib/datetime";
 import { cn } from "@/lib/utils";
 import type { Post } from "@/types/post.type";
@@ -28,6 +30,11 @@ export interface PostDetailSheetProps {
   onOpenChange: (open: boolean) => void;
   onEdit?: (postId: string) => void;
   onDelete?: (postId: string) => void;
+}
+
+function PostRiskSection({ postId }: { postId: string }) {
+  const query = usePostRisk(postId);
+  return <PostRiskPanel risk={query.data} loading={query.isPending} />;
 }
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -176,6 +183,12 @@ export function PostDetailSheet({ open, post, loading, onOpenChange, onEdit, onD
 
               <Section title="Phân tích AI">
                 <PostAnalysisPanel postId={post.postId} />
+              </Section>
+
+              <Separator />
+
+              <Section title="Rủi ro lừa đảo">
+                <PostRiskSection postId={post.postId} />
               </Section>
 
               <Separator />

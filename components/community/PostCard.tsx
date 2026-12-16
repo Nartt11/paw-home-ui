@@ -7,6 +7,7 @@ import { Heart, LifeBuoy, MessageCircle, Share2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 import { CommentSection } from "@/components/community/CommentSection";
+import { PaymentNotice } from "@/components/community/PaymentNotice";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { POST_CATEGORY_LABEL } from "@/constants/post";
@@ -19,9 +20,17 @@ import {
   formatRelativeTime,
 } from "@/lib/rescue-case-display";
 import { cn } from "@/lib/utils";
-import type { PostCategory, PostSummary } from "@/types/post.type";
+import type { FeedReason, PostSummary } from "@/types/post.type";
 
 const MAX_IMAGES = 4;
+
+const FEED_REASON_LABEL: Record<FeedReason, string> = {
+  NEEDS_HELP: "Ca đang cần giúp",
+  LIKE_YOUR_LIKES: "Giống bài bạn đã thích",
+  NEAR_YOU: "Gần bạn",
+  POPULAR: "Nhiều người quan tâm",
+  NEW: "Mới đăng",
+};
 
 export interface PostCardProps {
   post: PostSummary;
@@ -95,6 +104,9 @@ export function PostCard({
           </Link>
           <p className="text-xs text-muted-foreground">
             {formatRelativeTime(post.createdAt)}
+            {post.reasons?.length ? (
+              <span title="Vì sao bạn thấy bài này"> · {post.reasons.map((r) => FEED_REASON_LABEL[r]).join(" · ")}</span>
+            ) : null}
           </p>
         </div>
         {showAiLink ? (
@@ -113,6 +125,8 @@ export function PostCard({
       <p className="mt-3 whitespace-pre-line break-words text-sm leading-relaxed text-foreground">
         {post.content}
       </p>
+
+      {post.paymentNotice ? <PaymentNotice className="mt-3" /> : null}
 
       {images.length > 0 ? (
         <div
