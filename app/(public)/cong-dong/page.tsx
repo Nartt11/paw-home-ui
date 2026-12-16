@@ -82,7 +82,7 @@ export default function CommunityPage() {
           onValueChange={(value) => setTab(value as FeedTab)}
           className="mt-5"
         >
-          <TabsList className="grid w-full grid-cols-5 [&>button]:px-1 [&>button]:text-xs sm:[&>button]:text-sm">
+          <TabsList className="flex w-full justify-start overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&>button]:flex-auto [&>button]:px-1 [&>button]:text-xs sm:[&>button]:text-sm">
             {FEED_TABS.map((item) => (
               <TabsTrigger key={item.value} value={item.value}>
                 {item.label}
