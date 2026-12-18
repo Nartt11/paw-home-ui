@@ -17,6 +17,7 @@ import {
   Building2Icon,
   ClipboardCheckIcon,
   InboxIcon,
+  FlagIcon,
   CommandIcon,
   HeartHandshakeIcon,
   ImageIcon,
@@ -133,6 +134,12 @@ const data = {
       icon: <InboxIcon />,
       allowedSystemRoles: [SYSTEM_ROLES.ADMIN],
       allowedOrganizationRoles: [ORGANIZATION_ROLES.OWNER, ORGANIZATION_ROLES.STAFF],
+    },
+    {
+      title: "Ca bị gắn cờ",
+      url: APP_ROUTES.FLAGGED_CASES,
+      icon: <FlagIcon />,
+      allowedSystemRoles: [SYSTEM_ROLES.ADMIN],
     },
     {
       title: "Quản lý nhận nuôi",

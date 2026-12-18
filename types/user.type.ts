@@ -8,6 +8,8 @@ export interface UserSummary {
   userId: string;
   userCode: string;
   username: string;
+  /** Display name. Older backends leave it out. */
+  fullName?: string;
   email: string;
   status: UserStatus;
 }
@@ -29,6 +31,14 @@ export interface User extends UserSummary {
   createdAt: string;
   updatedAt: string;
 }
+/** GET /users/search: what anyone signed in may see about another person. */
+export interface UserPublicSearch {
+  userId: string;
+  username: string;
+  fullName?: string | null;
+  avatarUrl?: string | null;
+}
+
 export interface UserListParams {
   page?: number;
   pageSize?: number;
@@ -50,7 +60,15 @@ export interface CreateAccountPayload {
   phone?: string;
 }
 
+/** PUT /users/me/profile. A field left out stays as it is; "" clears it (except the display name). */
 export interface ProfileUpdatePayload {
-  username: string;
-  avatarUrl: string;
+  fullName?: string;
+  avatarUrl?: string;
+  phone?: string;
+  gender?: "MALE" | "FEMALE" | "UNKNOWN";
+  streetAddress?: string;
+  wardCode?: string;
+  wardName?: string;
+  provinceCode?: string;
+  provinceName?: string;
 }

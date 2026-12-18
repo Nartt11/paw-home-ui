@@ -10,7 +10,7 @@ import {
   type ColumnDef,
   useReactTable,
 } from "@tanstack/react-table";
-import { Check, EllipsisVerticalIcon, X } from "lucide-react";
+import { Check, EllipsisVerticalIcon } from "lucide-react";
 
 import type { AdoptionSummary } from "@/types/adoption.type";
 
@@ -18,13 +18,13 @@ import {
   AdminTableEmptyRow,
   AdminTableSkeletonRows,
 } from "@/components/common/admin/AdminTableState";
+import { clickableRowProps } from "@/components/common/admin/clickable-row";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import {
@@ -43,6 +43,11 @@ export interface AdoptionListTableProps {
   onViewDetail?: (applicationId: string) => void;
   onApprove?: (applicationId: string) => void;
   onReject?: (applicationId: string) => void;
+  /** Approved and waiting for pick-up: the adopter came and took the pet. */
+  onComplete?: (applicationId: string) => void;
+  onCancel?: (applicationId: string) => void;
+  /** Completed adoptions only: take the pet back (last resort, with proof). */
+  onReclaim?: (applicationId: string) => void;
 }
 
 function formatDateVi(value?: string) {
@@ -58,7 +63,11 @@ function formatDateVi(value?: string) {
 }
 
 function statusBadge(status: AdoptionSummary["status"]) {
-  return <Badge className={adoptionStatusBadge(status)}>{adoptionStatusLabel(status)}</Badge>;
+  return (
+    <Badge variant="outline" className={adoptionStatusBadge(status)}>
+      {adoptionStatusLabel(status)}
+    </Badge>
+  );
 }
 
 const columns: ColumnDef<AdoptionSummary>[] = [
@@ -66,7 +75,7 @@ const columns: ColumnDef<AdoptionSummary>[] = [
     accessorKey: "adoptionCode",
     header: "Mã đơn",
     cell: ({ row }) => (
-      <span className="font-mono text-xs text-slate-600">
+      <span className="text-xs tabular-nums text-muted-foreground">
         {row.original.adoptionCode || "-"}
       </span>
     ),
@@ -137,6 +146,9 @@ export function AdoptionListTable({
   onViewDetail,
   onApprove,
   onReject,
+  onComplete,
+  onCancel,
+  onReclaim,
 }: AdoptionListTableProps) {
   const columnsWithActions = React.useMemo<ColumnDef<AdoptionSummary>[]>(() => {
     return columns.map((column) => {
@@ -148,77 +160,52 @@ export function AdoptionListTable({
         ...column,
         cell: ({ row }) => {
           const applicationId = row.original.applicationId;
-          const canDecide = row.original.status === "PENDING";
+          const status = row.original.status;
+          // Each application shows its one next step; refusing or cancelling waits in ⋮.
+          const step =
+            status === "PENDING" && onApprove
+              ? { label: "Duyệt", icon: true, run: () => onApprove(applicationId) }
+              : status === "APPROVED" && onComplete
+                ? { label: "Xác nhận đã đón", icon: true, run: () => onComplete(applicationId) }
+                : null;
+          const stop =
+            status === "PENDING" && onReject
+              ? { label: "Từ chối đơn", run: () => onReject(applicationId) }
+              : status === "APPROVED" && onCancel
+                ? { label: "Huỷ đơn", run: () => onCancel(applicationId) }
+                : status === "COMPLETED" && onReclaim
+                  ? { label: "Thu hồi bé", run: () => onReclaim(applicationId) }
+                  : null;
+          if (!step && !stop) return null;
 
           return (
-            <div
-              className="flex items-center justify-end gap-2"
-              onClick={(event) => event.stopPropagation()}
-            >
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                className="size-8"
-                onClick={() => onApprove?.(applicationId)}
-                disabled={!onApprove || !canDecide}
-                aria-label="Duyệt đơn"
-                title="Duyệt đơn"
-              >
-                <Check className="size-4" />
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                size="icon"
-                className="size-8"
-                onClick={() => onReject?.(applicationId)}
-                disabled={!onReject || !canDecide}
-                aria-label="Từ chối đơn"
-                title="Từ chối đơn"
-              >
-                <X className="size-4" />
-              </Button>
-              <DropdownMenu>
-                <DropdownMenuTrigger asChild>
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    className="size-8"
-                    aria-label="Thao tác khác"
-                    title="Thao tác khác"
-                  >
-                    <EllipsisVerticalIcon className="size-4" />
-                  </Button>
-                </DropdownMenuTrigger>
-                <DropdownMenuContent align="end">
-                  <DropdownMenuItem
-                    onClick={() => onViewDetail?.(applicationId)}
-                    disabled={!onViewDetail}
-                  >
-                    Xem chi tiết
-                  </DropdownMenuItem>
-                  <DropdownMenuSeparator />
-                  <DropdownMenuItem
-                    onClick={() => onApprove?.(applicationId)}
-                    disabled={!onApprove || !canDecide}
-                  >
-                    Duyệt đơn
-                  </DropdownMenuItem>
-                  <DropdownMenuItem
-                    onClick={() => onReject?.(applicationId)}
-                    disabled={!onReject || !canDecide}
-                  >
-                    Từ chối
-                  </DropdownMenuItem>
-                </DropdownMenuContent>
-              </DropdownMenu>
+            <div className="flex items-center justify-end gap-1">
+              {step ? (
+                <Button type="button" size="sm" onClick={step.run}>
+                  <Check className="size-4" />
+                  {step.label}
+                </Button>
+              ) : null}
+              {stop ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button variant="ghost" size="icon" className="size-8" aria-label="Thao tác khác">
+                      <EllipsisVerticalIcon className="size-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    <DropdownMenuItem variant="destructive" onClick={stop.run}>
+                      {stop.label}
+                    </DropdownMenuItem>
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : null}
             </div>
           );
         },
       } satisfies ColumnDef<AdoptionSummary>;
     });
-  }, [onApprove, onReject, onViewDetail]);
+  }, [onApprove, onReject, onComplete, onCancel, onReclaim]);
 
   // TanStack Table uses function-returning APIs that React Compiler warns about.
   // eslint-disable-next-line react-hooks/incompatible-library
@@ -268,8 +255,7 @@ export function AdoptionListTable({
               table.getRowModel().rows.map((row) => (
                 <TableRow
                   key={row.id}
-                  onClick={() => onViewDetail?.(row.original.applicationId)}
-                  className={onViewDetail ? "cursor-pointer hover:bg-muted/50" : ""}
+                  {...clickableRowProps(onViewDetail && (() => onViewDetail(row.original.applicationId)))}
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id}>

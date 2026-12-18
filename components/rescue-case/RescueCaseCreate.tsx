@@ -4,7 +4,7 @@ import { FirstAidTips, PossibleDuplicates } from "@/components/rescue-case/Repor
 import * as React from "react";
 import dynamic from "next/dynamic";
 import Image from "next/image";
-import { Upload, X, Loader2 } from "lucide-react";
+import { Upload, X, Loader2, LocateFixedIcon } from "lucide-react";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -28,9 +28,12 @@ import {
 } from "@/components/ui/select";
 import { Separator } from "@/components/ui/separator";
 
+import { useGeolocation } from "@/hooks/use-geolocation";
 import { useResolveLocation } from "@/hooks/use-location";
+import { usePetTaxonomy } from "@/hooks/use-pet";
 import { useUploadTempMedia } from "@/hooks/use-media";
-import type { RescueCasePayload, RescueCasePriority } from "@/types/rescue-case.type";
+import { HOLDING_STATUS_LABEL } from "@/lib/rescue-case-display";
+import type { HoldingStatus, RescueCasePayload, RescueCasePriority, RescueCaseType } from "@/types/rescue-case.type";
 
 const LocationPickerMap = dynamic(
   () => import("@/components/map/LocationPickerMap"),
@@ -48,6 +51,8 @@ export type RescueCaseCreateValues = RescueCasePayload;
 
 export interface RescueCaseCreateProps {
   open: boolean;
+  /** Which kind of report the form opens on; people can still switch. */
+  defaultCaseType?: RescueCaseType;
   onOpenChange: (open: boolean) => void;
   submitting?: boolean;
   onSubmit?: (values: RescueCaseCreateValues) => void;
@@ -60,7 +65,54 @@ const PRIORITIES: Array<{ value: RescueCasePriority; label: string }> = [
   { value: "CRITICAL", label: "Khẩn cấp" },
 ];
 
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+
+/** A number a rescuer can call in Vietnam: 0 or +84, then 9–10 digits; spaces, dots and dashes are fine. */
+function isCallablePhone(value: string) {
+  return /^(?:\+84|0)\d{9,10}$/.test(value.replace(/[\s().-]+/g, ""));
+}
+const UNKNOWN_SPECIES = "__unknown";
+
+type FieldKey = "location" | "contactPhone" | "images" | "holdingStatus" | "lastSeenAt";
+
+const CASE_TYPES: Array<{ value: RescueCaseType; label: string; hint: string }> = [
+  { value: "RESCUE", label: "Bé cần cứu", hint: "Bé bị thương, kẹt, bị bỏ rơi hoặc gặp nguy." },
+  { value: "LOST", label: "Tôi lạc thú", hint: "Thú nhà bạn đi lạc. Hệ thống tìm các bé được báo nhặt được gần đó." },
+  { value: "FOUND", label: "Tôi nhặt được thú", hint: "Bạn gặp một bé có vẻ là thú nhà ai đó đi lạc." },
+];
+
+/** Now, as the value a datetime-local input takes. */
+function nowLocal() {
+  const d = new Date();
+  d.setMinutes(d.getMinutes() - d.getTimezoneOffset());
+  return d.toISOString().slice(0, 16);
+}
+
+/** Errors for the fields people fill; empty means the field is fine. Shown under the field it is about. */
+function validate(values: RescueCaseCreateValues): Partial<Record<FieldKey, string>> {
+  const errors: Partial<Record<FieldKey, string>> = {};
+  const hasPoint = Boolean(values.latitude) && Boolean(values.longitude);
+  if (!hasPoint && !values.locationText.trim()) {
+    errors.location = "Cho biết bé đang ở đâu: chọn trên bản đồ, bấm \"Dùng vị trí của tôi\" hoặc nhập địa chỉ.";
+  }
+  if (values.caseType === "FOUND" && !values.holdingStatus) {
+    errors.holdingStatus = "Cho biết bé đang ở đâu để chủ biết cách đón bé.";
+  }
+  if (values.caseType === "LOST" && values.lastSeenAt && values.lastSeenAt > nowLocal()) {
+    errors.lastSeenAt = "Thời điểm thấy bé lần cuối không thể ở tương lai.";
+  }
+  const phone = values.contactPhone?.trim() ?? "";
+  if (phone && !isCallablePhone(phone)) {
+    errors.contactPhone = "Số điện thoại chưa đúng: bắt đầu bằng 0 hoặc +84, ví dụ 0901234567.";
+  }
+  return errors;
+}
+
 const DEFAULT_VALUES: RescueCaseCreateValues = {
+  caseType: "RESCUE",
+  holdingStatus: undefined,
+  lastSeenAt: "",
+  distinctiveMarks: "",
   species: "",
   color: "",
   size: "",
@@ -86,9 +138,14 @@ export function RescueCaseCreate({
   onOpenChange,
   submitting,
   onSubmit,
+  defaultCaseType = "RESCUE",
 }: RescueCaseCreateProps) {
-  const [values, setValues] =
-    React.useState<RescueCaseCreateValues>(DEFAULT_VALUES);
+  const initialValues = React.useMemo(
+    () => ({ ...DEFAULT_VALUES, caseType: defaultCaseType }),
+    [defaultCaseType],
+  );
+  const [values, setValues] = React.useState<RescueCaseCreateValues>(initialValues);
+  const caseType = values.caseType ?? "RESCUE";
   const [selectedFiles, setSelectedFiles] = React.useState<File[]>([]);
   const [previewUrls, setPreviewUrls] = React.useState<string[]>([]);
   const [uploading, setUploading] = React.useState(false);
@@ -96,11 +153,46 @@ export function RescueCaseCreate({
 
   const uploadMediaMutation = useUploadTempMedia();
   const resolveLocation = useResolveLocation();
+  const geolocation = useGeolocation();
+  const taxonomy = usePetTaxonomy();
+  // A field shows its error once the person has left it, or after they tried to send.
+  const [touched, setTouched] = React.useState<Partial<Record<FieldKey, boolean>>>({});
+  const [imageError, setImageError] = React.useState<string | null>(null);
+  const errors = validate(values);
+  const shown = (key: FieldKey) => (touched[key] ? errors[key] : undefined);
+  const touch = (key: FieldKey) => setTouched((t) => ({ ...t, [key]: true }));
+
+  /** A point from the map or the device: fill the ward and province the same way. */
+  const pickPoint = React.useCallback(
+    async (latitude: number, longitude: number) => {
+      setValues((prev) => ({ ...prev, latitude, longitude }));
+      setTouched((t) => ({ ...t, location: true }));
+      try {
+        const location = await resolveLocation(latitude, longitude);
+        setValues((prev) => ({
+          ...prev,
+          latitude,
+          longitude,
+          wardName: location.wardName,
+          wardCode: location.wardCode,
+          provinceName: location.provinceName,
+          provinceCode: location.provinceCode,
+          locationText: location.displayName || prev.locationText,
+        }));
+      } catch (err) {
+        console.error("Reverse geocoding failed", err);
+      }
+    },
+    [resolveLocation],
+  );
+
 
   const handleOpenChange = React.useCallback(
     (nextOpen: boolean) => {
       if (!nextOpen) {
-        setValues(DEFAULT_VALUES);
+        setValues(initialValues);
+        setTouched({});
+        setImageError(null);
         previewUrls.forEach((url) => URL.revokeObjectURL(url));
         setPreviewUrls([]);
         setSelectedFiles([]);
@@ -110,7 +202,7 @@ export function RescueCaseCreate({
       }
       onOpenChange(nextOpen);
     },
-    [onOpenChange, previewUrls],
+    [onOpenChange, previewUrls, initialValues],
   );
 
   const update = React.useCallback(
@@ -124,7 +216,16 @@ export function RescueCaseCreate({
   );
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selected = Array.from(e.target.files || []);
+    const all = Array.from(e.target.files || []);
+    if (!all.length) return;
+    // Tell people at once which photos cannot go, instead of failing on send.
+    const rejected = all.filter((file) => !file.type.startsWith("image/") || file.size > MAX_IMAGE_BYTES);
+    const selected = all.filter((file) => !rejected.includes(file));
+    setImageError(
+      rejected.length
+        ? `Bỏ qua ${rejected.length} ảnh không dùng được (chỉ nhận JPG, PNG, WebP, tối đa 5 MB): ${rejected.map((f) => f.name).join(", ")}`
+        : null,
+    );
     if (!selected.length) return;
 
     setSelectedFiles((prev) => [...prev, ...selected]);
@@ -150,6 +251,19 @@ export function RescueCaseCreate({
   }, [previewUrls]);
 
   const handleFormSubmit = async () => {
+    // Show every problem at its field and take the person to the first one.
+    if (Object.keys(errors).length > 0) {
+      setTouched({ location: true, contactPhone: true, holdingStatus: true, lastSeenAt: true });
+      const first = errors.location
+        ? "create-rescue-location"
+        : errors.holdingStatus
+          ? "create-rescue-holding"
+          : errors.lastSeenAt
+            ? "create-rescue-last-seen"
+            : "create-rescue-phone";
+      document.getElementById(first)?.focus();
+      return;
+    }
     setUploading(true);
     try {
       let mediaIds: string[] = [];
@@ -167,6 +281,11 @@ export function RescueCaseCreate({
 
       onSubmit?.({
         ...values,
+        // fields of the other kinds of report would be rejected or misread
+        holdingStatus: caseType === "FOUND" ? values.holdingStatus : undefined,
+        lastSeenAt: caseType === "LOST" && values.lastSeenAt ? values.lastSeenAt + ":00" : undefined,
+        distinctiveMarks: caseType === "RESCUE" ? undefined : values.distinctiveMarks?.trim() || undefined,
+        priority: caseType === "RESCUE" ? values.priority : "NORMAL",
         mediaIds,
         imageUrls,
       });
@@ -177,17 +296,19 @@ export function RescueCaseCreate({
     }
   };
 
-  // Only the place is required: an urgent report should not wait for a photo.
-  const hasLocation = Boolean(values.locationText.trim()) || (Boolean(values.latitude) && Boolean(values.longitude));
-  const canSubmit = hasLocation;
+  const busy = Boolean(submitting) || uploading;
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="w-full p-0 sm:max-w-4xl bg-white">
         <DialogHeader className="px-6 pt-6">
-          <DialogTitle>Báo cáo ca cứu hộ mới</DialogTitle>
+          <DialogTitle>
+            {caseType === "LOST" ? "Báo thú đi lạc" : caseType === "FOUND" ? "Báo nhặt được thú" : "Báo cáo ca cứu hộ mới"}
+          </DialogTitle>
           <DialogDescription>
-            Chỉ cần vị trí là gửi được. Ảnh và mô tả giúp người đến giúp nhận ra bé nhanh hơn.
+            {caseType === "RESCUE"
+              ? "Chỉ cần vị trí là gửi được. Ảnh và mô tả giúp người đến giúp nhận ra bé nhanh hơn."
+              : "Ảnh, màu lông và dấu hiệu riêng giúp hệ thống ghép đúng bé với ca được báo gần đó."}
           </DialogDescription>
         </DialogHeader>
 
@@ -196,6 +317,28 @@ export function RescueCaseCreate({
 
           {/* REQUIRED FIELDS SECTION */}
           <div className="space-y-5">
+            <fieldset className="space-y-2">
+              <legend className="mb-2 text-sm font-semibold text-gray-700">Bạn muốn báo gì?</legend>
+              <div className="grid gap-2 sm:grid-cols-3" role="radiogroup" aria-label="Loại ca">
+                {CASE_TYPES.map((t) => (
+                  <button
+                    key={t.value}
+                    type="button"
+                    role="radio"
+                    aria-checked={caseType === t.value}
+                    onClick={() => update("caseType", t.value)}
+                    disabled={busy}
+                    className={`rounded-xl border p-3 text-left transition ${
+                      caseType === t.value ? "border-primary bg-primary/5 ring-1 ring-primary" : "hover:bg-muted"
+                    }`}
+                  >
+                    <span className="block text-sm font-semibold">{t.label}</span>
+                    <span className="mt-0.5 block text-xs text-muted-foreground">{t.hint}</span>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+
             <div className="space-y-2">
               <Label className="font-semibold text-gray-700">Ảnh ca cứu hộ (nên có, không bắt buộc)</Label>
               <div className="flex items-center gap-2">
@@ -221,6 +364,12 @@ export function RescueCaseCreate({
                 </Button>
               </div>
 
+              {imageError ? (
+                <p id="create-rescue-images-error" className="text-sm text-destructive" role="alert">
+                  {imageError}
+                </p>
+              ) : null}
+
               {previewUrls.length > 0 && (
                 <div className="mt-3 grid grid-cols-4 gap-3">
                   {previewUrls.map((url, index) => (
@@ -239,7 +388,8 @@ export function RescueCaseCreate({
                         type="button"
                         onClick={() => handleRemoveImage(index)}
                         disabled={Boolean(submitting) || uploading}
-                        className="absolute top-1.5 right-1.5 p-1 rounded-full bg-black/60 text-white hover:bg-black/85 transition opacity-0 group-hover:opacity-100 focus:opacity-100 disabled:opacity-50 cursor-pointer"
+                        aria-label={`Bỏ ảnh ${index + 1}`}
+                        className="absolute top-1.5 right-1.5 p-1 rounded-full bg-black/60 text-white hover:bg-black/85 transition opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 disabled:opacity-50 cursor-pointer"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
@@ -250,13 +400,55 @@ export function RescueCaseCreate({
             </div>
 
             <div className="space-y-2">
-              <Label className="font-semibold text-gray-700">Địa điểm *</Label>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <Label htmlFor="create-rescue-location" className="font-semibold text-gray-700">
+                  {caseType === "LOST" ? "Bé lạc ở đâu?" : caseType === "FOUND" ? "Bạn gặp bé ở đâu?" : "Bé đang ở đâu?"}{" "}
+                  <span aria-hidden>*</span>
+                  <span className="sr-only">(bắt buộc)</span>
+                </Label>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => geolocation.locateThen((c) => void pickPoint(c.lat, c.lng))}
+                  disabled={busy || geolocation.status === "locating"}
+                >
+                  {geolocation.status === "locating" ? (
+                    <Loader2 className="size-4 animate-spin" aria-hidden />
+                  ) : (
+                    <LocateFixedIcon className="size-4" aria-hidden />
+                  )}
+                  Dùng vị trí của tôi
+                </Button>
+              </div>
               <Input
-                placeholder="Ví dụ: 12 Nguyễn Trãi, Q.1"
+                id="create-rescue-location"
+                placeholder="Ví dụ: hẻm 12 Nguyễn Trãi, gần chợ Bến Thành"
                 value={values.locationText}
                 onChange={(e) => update("locationText", e.target.value)}
-                disabled={Boolean(submitting) || uploading}
+                onBlur={() => touch("location")}
+                disabled={busy}
+                aria-invalid={Boolean(shown("location"))}
+                aria-describedby={shown("location") ? "create-rescue-location-error" : "create-rescue-location-hint"}
               />
+              {shown("location") ? (
+                <p id="create-rescue-location-error" className="text-sm text-destructive">
+                  {shown("location")}
+                </p>
+              ) : (
+                <p id="create-rescue-location-hint" className="text-xs text-muted-foreground">
+                  {values.provinceName
+                    ? `Đã nhận vị trí: ${[values.wardName, values.provinceName].filter(Boolean).join(", ")}`
+                    : "Chỉ cần vị trí là gửi được."}
+                </p>
+              )}
+              {geolocation.status === "denied" || geolocation.status === "unavailable" ? (
+                <p className="text-sm text-amber-800" role="status">
+                  {geolocation.status === "denied"
+                    ? "Trình duyệt chưa cho phép lấy vị trí. Bạn có thể chọn trên bản đồ hoặc nhập địa chỉ."
+                    : "Không lấy được vị trí lúc này. Hãy chọn trên bản đồ hoặc nhập địa chỉ."}
+                </p>
+              ) : null}
             </div>
 
             <div className="space-y-2">
@@ -266,27 +458,7 @@ export function RescueCaseCreate({
                   latitude={values.latitude || undefined}
                   longitude={values.longitude || undefined}
                   disabled={Boolean(submitting) || uploading}
-                  onChange={async ({ latitude, longitude }) => {
-                    update("latitude", latitude);
-                    update("longitude", longitude);
-                    
-                    try {
-                      const location = await resolveLocation(latitude, longitude);
-
-                      setValues((prev) => ({
-                        ...prev,
-                        latitude,
-                        longitude,
-                        wardName: location.wardName,
-                        wardCode: location.wardCode,
-                        provinceName: location.provinceName,
-                        provinceCode: location.provinceCode,
-                        locationText: location.displayName || prev.locationText,
-                      }));
-                    } catch (err) {
-                      console.error("Reverse geocoding failed", err);
-                    }
-                  }}
+                  onChange={({ latitude, longitude }) => void pickPoint(latitude, longitude)}
                 />
               </div>
               <p className="text-xs text-muted-foreground">
@@ -294,8 +466,77 @@ export function RescueCaseCreate({
               </p>
             </div>
 
-            <PossibleDuplicates latitude={values.latitude} longitude={values.longitude} species={values.species} />
-            <FirstAidTips />
+            {caseType === "FOUND" ? (
+              <div className="space-y-2">
+                <Label htmlFor="create-rescue-holding" className="font-semibold text-gray-700">
+                  Bé đang ở đâu bây giờ? <span aria-hidden>*</span>
+                </Label>
+                <Select
+                  value={values.holdingStatus ?? ""}
+                  onValueChange={(v) => {
+                    update("holdingStatus", v as HoldingStatus);
+                    touch("holdingStatus");
+                  }}
+                  disabled={busy}
+                >
+                  <SelectTrigger id="create-rescue-holding" aria-invalid={Boolean(shown("holdingStatus"))}>
+                    <SelectValue placeholder="Chọn một" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(Object.keys(HOLDING_STATUS_LABEL) as HoldingStatus[]).map((k) => (
+                      <SelectItem key={k} value={k}>
+                        {HOLDING_STATUS_LABEL[k]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {shown("holdingStatus") ? (
+                  <p className="text-sm text-destructive">{shown("holdingStatus")}</p>
+                ) : null}
+              </div>
+            ) : null}
+
+            {caseType === "LOST" ? (
+              <div className="space-y-2">
+                <Label htmlFor="create-rescue-last-seen" className="font-semibold text-gray-700">
+                  Lần cuối thấy bé lúc nào?
+                </Label>
+                <Input
+                  id="create-rescue-last-seen"
+                  type="datetime-local"
+                  max={nowLocal()}
+                  value={values.lastSeenAt ?? ""}
+                  onChange={(e) => update("lastSeenAt", e.target.value)}
+                  onBlur={() => touch("lastSeenAt")}
+                  disabled={busy}
+                  className="sm:w-64"
+                />
+                {shown("lastSeenAt") ? <p className="text-sm text-destructive">{shown("lastSeenAt")}</p> : null}
+              </div>
+            ) : null}
+
+            {caseType !== "RESCUE" ? (
+              <div className="space-y-2">
+                <Label htmlFor="create-rescue-marks" className="font-semibold text-gray-700">
+                  Dấu hiệu nhận biết
+                </Label>
+                <Input
+                  id="create-rescue-marks"
+                  placeholder="Ví dụ: vòng cổ đỏ, cụt đuôi, đốm trắng ở ngực"
+                  maxLength={500}
+                  value={values.distinctiveMarks ?? ""}
+                  onChange={(e) => update("distinctiveMarks", e.target.value)}
+                  disabled={busy}
+                />
+              </div>
+            ) : null}
+
+            {caseType === "RESCUE" ? (
+              <>
+                <PossibleDuplicates latitude={values.latitude} longitude={values.longitude} species={values.species} />
+                <FirstAidTips />
+              </>
+            ) : null}
           </div>
 
           <Separator className="my-6" />
@@ -306,15 +547,28 @@ export function RescueCaseCreate({
             
             <div className="grid gap-5 md:grid-cols-2">
               <div className="space-y-2">
-                <Label>Loài</Label>
-                <Input
-                  placeholder="Chó / Mèo..."
-                  value={values.species}
-                  onChange={(e) => update("species", e.target.value)}
-                  disabled={Boolean(submitting) || uploading}
-                />
+                <Label htmlFor="create-rescue-species">Loài</Label>
+                {/* From the catalogue, so the backend never has to guess what was typed. */}
+                <Select
+                  value={values.species || UNKNOWN_SPECIES}
+                  onValueChange={(v) => update("species", v === UNKNOWN_SPECIES ? "" : v)}
+                  disabled={busy}
+                >
+                  <SelectTrigger id="create-rescue-species">
+                    <SelectValue placeholder="Chọn loài" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value={UNKNOWN_SPECIES}>Chưa rõ</SelectItem>
+                    {(taxonomy.data ?? []).map((species) => (
+                      <SelectItem key={species.speciesId} value={species.name}>
+                        {species.nameVi || species.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
 
+              {caseType === "RESCUE" ? (
               <div className="space-y-2">
                 <Label>Mức độ ưu tiên</Label>
                 <Select
@@ -336,6 +590,7 @@ export function RescueCaseCreate({
                   </SelectContent>
                 </Select>
               </div>
+              ) : null}
 
               <div className="space-y-2">
                 <Label>Màu sắc</Label>
@@ -358,13 +613,29 @@ export function RescueCaseCreate({
               </div>
 
               <div className="space-y-2 md:col-span-2">
-                <Label>Số điện thoại liên hệ</Label>
+                <Label htmlFor="create-rescue-phone">Số điện thoại liên hệ</Label>
                 <Input
-                  placeholder="09xxxxxxxx"
+                  id="create-rescue-phone"
+                  type="tel"
+                  inputMode="tel"
+                  autoComplete="tel"
+                  placeholder="0901234567"
                   value={values.contactPhone}
                   onChange={(e) => update("contactPhone", e.target.value)}
-                  disabled={Boolean(submitting) || uploading}
+                  onBlur={() => touch("contactPhone")}
+                  disabled={busy}
+                  aria-invalid={Boolean(shown("contactPhone"))}
+                  aria-describedby={shown("contactPhone") ? "create-rescue-phone-error" : "create-rescue-phone-hint"}
                 />
+                {shown("contactPhone") ? (
+                  <p id="create-rescue-phone-error" className="text-sm text-destructive">
+                    {shown("contactPhone")}
+                  </p>
+                ) : (
+                  <p id="create-rescue-phone-hint" className="text-xs text-muted-foreground">
+                    Chỉ người nhận ca, trạm và quản trị viên thấy số này.
+                  </p>
+                )}
               </div>
 
               <div className="space-y-2 md:col-span-2">
@@ -416,9 +687,6 @@ export function RescueCaseCreate({
         </div>
 
         <DialogFooter className="px-6 pb-6 bg-gray-50/50 py-4 border-t rounded-b-lg">
-          {!hasLocation ? (
-            <p className="mr-auto self-center text-sm text-muted-foreground">Chọn vị trí trên bản đồ để gửi.</p>
-          ) : null}
           <Button
             variant="secondary"
             type="button"
@@ -430,7 +698,7 @@ export function RescueCaseCreate({
           <Button
             type="button"
             onClick={handleFormSubmit}
-            disabled={Boolean(submitting) || uploading || !canSubmit}
+            disabled={busy}
           >
             {submitting || uploading ? (
               <>
@@ -438,7 +706,7 @@ export function RescueCaseCreate({
                 Đang tạo...
               </>
             ) : (
-              "Gửi báo cứu hộ"
+              caseType === "LOST" ? "Gửi báo lạc" : caseType === "FOUND" ? "Gửi báo nhặt được" : "Gửi báo cứu hộ"
             )}
           </Button>
         </DialogFooter>

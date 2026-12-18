@@ -39,15 +39,21 @@ import {
 } from "@/hooks/use-rescue-case";
 import { useCaseClaims, useCaseUpdates, useDecideCompletion, useExtendClaim, usePostCaseUpdate } from "@/hooks/use-rescue-flow";
 import { apiErrorMessage } from "@/lib/api-error";
+import { CaseMatchesPanel } from "@/components/rescue-case/CaseMatchesPanel";
+import { CaseFlagButton, CaseTriagePanel } from "@/components/rescue-case/CaseModeration";
+import { StartChatButton } from "@/components/chat/ChatButtons";
 import { formatDateTime, formatRelativeTime, formatTimeLeft } from "@/lib/datetime";
 import { speciesLabel } from "@/lib/pet-display";
 import {
   RESCUE_CASE_TYPE_LABEL,
+  HOLDING_STATUS_LABEL,
   RESCUE_COMPLETION_STATUS_LABEL,
   RESCUE_OUTCOME_LABEL,
   RESCUE_STATUS_LABEL,
   isOpenRescueStatus,
   rescuePriorityLabel,
+  rescuePriorityBadge,
+  rescueStatusBadge,
   rescueStatusLabel,
 } from "@/lib/rescue-case-display";
 import type { RescueCase, RescueCaseStatus, RescueCompletion } from "@/types/rescue-case.type";
@@ -60,20 +66,6 @@ const MapPicker = dynamic(() => import("@/components/map/MapPicker"), {
     </div>
   ),
 });
-
-const STATUS_BADGE: Record<RescueCaseStatus, string> = {
-  REPORTED: "border-amber-200 bg-amber-50 text-amber-800",
-  IN_PROGRESS: "border-sky-200 bg-sky-50 text-sky-800",
-  RESCUED: "border-emerald-200 bg-emerald-50 text-emerald-800",
-  CLOSED: "border-slate-200 bg-slate-100 text-slate-700",
-};
-
-const PRIORITY_BADGE: Record<string, string> = {
-  CRITICAL: "border-red-200 bg-red-50 text-red-800",
-  HIGH: "border-rose-200 bg-rose-50 text-rose-800",
-  NORMAL: "border-slate-200 bg-slate-50 text-slate-700",
-  LOW: "border-slate-200 bg-white text-slate-600",
-};
 
 const HANDLER_ROLES = ["OWNER", "STAFF"];
 
@@ -386,16 +378,25 @@ export function RescueCaseViewDetail({ rescueCase, open, onOpenChange }: RescueC
           <DialogHeader className="space-y-2 border-b px-6 py-5">
             <div className="flex flex-wrap items-center gap-2">
               <DialogTitle className="text-lg">
-                {speciesLabel({ species: rescueCase.species })} cần giúp
+                {rescueCase.caseType === "LOST"
+                  ? `${speciesLabel({ species: rescueCase.species })} đi lạc`
+                  : rescueCase.caseType === "FOUND"
+                    ? `${speciesLabel({ species: rescueCase.species })} được nhặt được`
+                    : `${speciesLabel({ species: rescueCase.species })} cần giúp`}
               </DialogTitle>
-              <Badge variant="outline" className={STATUS_BADGE[status]}>
+              <Badge variant="outline" className={rescueStatusBadge(status)}>
                 {RESCUE_STATUS_LABEL[status]}
               </Badge>
-              <Badge variant="outline" className={PRIORITY_BADGE[rescueCase.priority] ?? ""}>
+              <Badge variant="outline" className={rescuePriorityBadge(rescueCase.priority)}>
                 {rescuePriorityLabel(rescueCase.priority)}
               </Badge>
               {rescueCase.caseType && rescueCase.caseType !== "RESCUE" ? (
                 <Badge variant="outline">{RESCUE_CASE_TYPE_LABEL[rescueCase.caseType]}</Badge>
+              ) : null}
+              {viewer.canHandle && rescueCase.flagCount ? (
+                <Badge variant="outline" className="border-rose-200 bg-rose-50 text-rose-700">
+                  {rescueCase.flagCount} người báo không đúng
+                </Badge>
               ) : null}
             </div>
             <DialogDescription className="flex flex-wrap items-center gap-x-3 gap-y-1">
@@ -422,6 +423,20 @@ export function RescueCaseViewDetail({ rescueCase, open, onOpenChange }: RescueC
                   <a href={`tel:${rescueCase.contactPhone}`} className="mt-1 inline-flex items-center gap-1 font-medium underline">
                     <Phone className="h-3.5 w-3.5" aria-hidden /> Gọi người báo: {rescueCase.contactPhone}
                   </a>
+                ) : null}
+                {rescueCase.reportedBy ? (
+                  <div className="mt-2">
+                    <StartChatButton
+                      label="Nhắn người báo"
+                      payload={{
+                        type: "RESCUE",
+                        participantId: rescueCase.reportedBy,
+                        rescueCaseId: rescueCase.caseId,
+                        name: `Ca ${rescueCase.caseCode}`,
+                        relatedInfo: speciesLabel({ species: rescueCase.species }),
+                      }}
+                    />
+                  </div>
                 ) : null}
               </div>
             ) : null}
@@ -454,6 +469,12 @@ export function RescueCaseViewDetail({ rescueCase, open, onOpenChange }: RescueC
               <Info label="Tổ chức phụ trách" value={rescueCase.organizationName || "Chưa có"} />
               <Info label="Thời điểm báo" value={formatDateTime(rescueCase.reportedAt)} />
               {rescueCase.color ? <Info label="Màu lông" value={rescueCase.color} /> : null}
+              {rescueCase.distinctiveMarks ? <Info label="Dấu hiệu nhận biết" value={rescueCase.distinctiveMarks} /> : null}
+              {rescueCase.lastSeenAt ? <Info label="Thấy lần cuối" value={formatDateTime(rescueCase.lastSeenAt)} /> : null}
+              {rescueCase.holdingStatus ? (
+                <Info label="Bé đang ở" value={HOLDING_STATUS_LABEL[rescueCase.holdingStatus]} />
+              ) : null}
+              {rescueCase.resolution === "REUNITED" ? <Info label="Kết quả" value="Đã đoàn tụ với chủ" /> : null}
               {rescueCase.contactPhone && !viewer.hasClaim ? (
                 <Info label="Số liên hệ" value={<a className="underline" href={`tel:${rescueCase.contactPhone}`}>{rescueCase.contactPhone}</a>} />
               ) : null}
@@ -494,6 +515,17 @@ export function RescueCaseViewDetail({ rescueCase, open, onOpenChange }: RescueC
                 </ul>
               </Section>
             ) : null}
+
+            {viewer.canHandle && (rescueCase.caseType ?? "RESCUE") === "RESCUE" ? (
+              <CaseTriagePanel caseId={rescueCase.caseId} open={open} />
+            ) : null}
+
+            <CaseMatchesPanel
+              rescueCase={rescueCase}
+              isReporter={viewer.isReporter}
+              canHandle={viewer.canHandle}
+              open={open}
+            />
 
             {completion ? <CompletionPanel rescueCase={rescueCase} completion={completion} viewer={viewer} /> : null}
 
@@ -546,6 +578,12 @@ export function RescueCaseViewDetail({ rescueCase, open, onOpenChange }: RescueC
               <Button variant="ghost" className="mr-auto text-muted-foreground" onClick={() => setDialog("close")}>
                 Đóng ca
               </Button>
+            ) : null}
+            {/* handlers and admins act on the case directly; flagging is for everyone else */}
+            {viewer.signedIn && !viewer.isReporter && !viewer.canHandle && isOpen ? (
+              <div className="mr-auto">
+                <CaseFlagButton rescueCase={rescueCase} />
+              </div>
             ) : null}
 
             {viewer.hasClaim ? (

@@ -3,6 +3,7 @@ import apiEndpoints from "@/services/endpoint";
 import { PaginatedResponse } from "@/types/api.type";
 import type {
   Organization,
+  OrganizationOverview,
   OrganizationListParams,
   OrganizationCreatePayload,
   OrganizationUpdatePayload,
@@ -11,6 +12,9 @@ import type {
   OrganizationStatus,
   OrganizationMarkerParams,
   MyOrganizationResponse,
+  OrganizationMemberRow,
+  AddOrganizationMemberPayload,
+  UpdateOrganizationMemberRolePayload,
 } from "@/types/organization.type";
 
 const organizationService = {
@@ -31,12 +35,17 @@ const organizationService = {
     return await http.get<Organization>(apiEndpoints.organizations.byId(id));
   },
 
+  // GET /api/v1/organizations/{id}/overview - public figures, plus the work for admins and members
+  async getOrganizationOverview(id: string): Promise<OrganizationOverview> {
+    return await http.get<OrganizationOverview>(apiEndpoints.organizations.overview(id));
+  },
+
   // GET /api/v1/organizations/{id}/members - List members of an organization (paginated)
   async getOrganizationMembers(
     id: string,
     params: OrganizationListParams,
-  ): Promise<PaginatedResponse<OrganizationSummary>> {
-    return await http.get<PaginatedResponse<OrganizationSummary>>(
+  ): Promise<PaginatedResponse<OrganizationMemberRow>> {
+    return await http.get<PaginatedResponse<OrganizationMemberRow>>(
       apiEndpoints.organizations.members(id),
       { params },
     );
@@ -68,9 +77,9 @@ const organizationService = {
     id: string,
     status: OrganizationStatus,
   ): Promise<Organization> {
-    return await http.patch<Organization, OrganizationStatus>(
-      apiEndpoints.organizations.status(id),
-      status,
+    // the backend reads the new status from the query string, not the body
+    return await http.patch<Organization>(
+      `${apiEndpoints.organizations.status(id)}?status=${encodeURIComponent(status)}`,
     );
   },
 
@@ -82,24 +91,21 @@ const organizationService = {
     return res;
   },
 
-  // POST /api/v1/organizations/{id}/members - Add a member to an organization
-  async addMember(
-    id: string,
-    payload: { email: string; role: string },
-  ): Promise<any> {
-    return await http.post<any, { email: string; role: string }>(
+  // POST /api/v1/organizations/{id}/members - the owner adds someone by user id, as STAFF or VET
+  async addMember(id: string, payload: AddOrganizationMemberPayload): Promise<OrganizationMemberRow> {
+    return await http.post<OrganizationMemberRow, AddOrganizationMemberPayload>(
       apiEndpoints.organizations.members(id),
       payload,
     );
   },
 
-  // PUT /api/v1/organizations/{id}/members/{userId} - Update a member's role
+  // PATCH /api/v1/organizations/{id}/members/{userId} - the owner changes a member's role (there is no PUT)
   async updateMemberRole(
     id: string,
     userId: string,
-    payload: { role: string },
-  ): Promise<any> {
-    return await http.put<any, { role: string }>(
+    payload: UpdateOrganizationMemberRolePayload,
+  ): Promise<OrganizationMemberRow> {
+    return await http.patch<OrganizationMemberRow, UpdateOrganizationMemberRolePayload>(
       apiEndpoints.organizations.memberByUser(id, userId),
       payload,
     );

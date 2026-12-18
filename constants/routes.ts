@@ -20,6 +20,8 @@ export const APP_ROUTES = {
   LOGIN: "/dang-nhap",
   SIGNUP: "/dang-ki",
   PROFILE: "/trang-ca-nhan",
+  /** Another person's page: who they are, their reputation, message or add them. */
+  userProfile: (userId: string) => `/nguoi-dung/${userId}`,
 
   // admin
   DASHBOARD: "/dashboard",
@@ -32,6 +34,8 @@ export const APP_ROUTES = {
   POST_MANAGEMENT: "/quan-ly-bai-dang",
   USER_MANAGEMENT: "/quan-ly-nguoi-dung",
   RESCUE_QUEUE: "/hang-cho-cuu-ho",
+  FLAGGED_CASES: "/ca-bi-gan-co",
+  MESSAGES: "/tin-nhan",
   FOLLOWUP_ALERTS: "/viec-sau-nhan-nuoi",
   ROLE_MANAGEMENT: "/quan-ly-vai-tro",
   TAG_MANAGEMENT: "/quan-ly-the",

@@ -11,7 +11,7 @@ import { RescueCaseDialog } from "@/components/community/RescueCaseDialog";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { usePostFeed } from "@/hooks/use-post";
+import { useForYouFeed, usePostFeed } from "@/hooks/use-post";
 import { useRequireLogin } from "@/hooks/use-require-login";
 import type { RescueCaseBrief } from "@/lib/rescue-case-display";
 import type { PostFeedFilters } from "@/types/post.type";
@@ -20,25 +20,30 @@ const PAGE_SIZE = 10;
 /** The open-cases block sits after this many posts, where a reader has started scrolling. */
 const STRIP_AFTER = 2;
 
-type FeedTab = "all" | "needs-help" | "rescue" | "adoption";
+type FeedTab = "for-you" | "all" | "needs-help" | "rescue" | "adoption";
 
 const FEED_TABS: Array<{ value: FeedTab; label: string; filters: PostFeedFilters }> = [
-  { value: "all", label: "Tất cả", filters: {} },
-  { value: "needs-help", label: "Đang cần giúp", filters: { hasOpenCase: true } },
+  // ranked by the backend; the filters below apply to the newest-first feed
+  { value: "for-you", label: "Dành cho bạn", filters: {} },
+  { value: "all", label: "Mới nhất", filters: {} },
+  { value: "needs-help", label: "Cần giúp", filters: { hasOpenCase: true } },
   { value: "rescue", label: "Cứu hộ", filters: { category: "RESCUE" } },
   { value: "adoption", label: "Nhận nuôi", filters: { category: "ADOPTION" } },
 ];
 
 export default function CommunityPage() {
   const { requireLogin } = useRequireLogin();
-  const [tab, setTab] = React.useState<FeedTab>("all");
+  const [tab, setTab] = React.useState<FeedTab>("for-you");
   const [composerOpen, setComposerOpen] = React.useState(false);
   const [caseToWriteAbout, setCaseToWriteAbout] =
     React.useState<RescueCaseBrief | null>(null);
   const [openCaseId, setOpenCaseId] = React.useState<string | null>(null);
 
   const filters = FEED_TABS.find((item) => item.value === tab)?.filters ?? {};
-  const feedQuery = usePostFeed({ pageSize: PAGE_SIZE, ...filters });
+  const forYou = tab === "for-you";
+  const latestQuery = usePostFeed({ pageSize: PAGE_SIZE, ...filters }, !forYou);
+  const forYouQuery = useForYouFeed(PAGE_SIZE, forYou);
+  const feedQuery = forYou ? forYouQuery : latestQuery;
   const posts = feedQuery.data?.pages.flatMap((page) => page.items) ?? [];
 
   const openComposer = (rescueCase: RescueCaseBrief | null) => {
@@ -77,7 +82,7 @@ export default function CommunityPage() {
           onValueChange={(value) => setTab(value as FeedTab)}
           className="mt-5"
         >
-          <TabsList className="grid w-full grid-cols-4">
+          <TabsList className="flex w-full justify-start overflow-x-auto overflow-y-hidden [scrollbar-width:none] [&>button]:flex-auto [&>button]:px-1 [&>button]:text-xs sm:[&>button]:text-sm">
             {FEED_TABS.map((item) => (
               <TabsTrigger key={item.value} value={item.value}>
                 {item.label}

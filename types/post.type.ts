@@ -51,7 +51,13 @@ export interface PostSummary {
   likedByMe?: boolean;
   createdAt: string;
   imageUrls?: string[];
+  /** The post asks readers for money: show the PawHome payment reminder (hidden once an admin cleared it). */
+  paymentNotice?: boolean;
+  /** Only in the "for you" feed: why the post is shown. */
+  reasons?: FeedReason[];
 }
+
+export type FeedReason = "NEEDS_HELP" | "LIKE_YOUR_LIKES" | "NEAR_YOU" | "POPULAR" | "NEW";
 
 export interface Post extends PostSummary {
   rescueCaseId?: string;
@@ -69,6 +75,16 @@ export interface PostFeedFilters {
   rescueCaseId?: string;
   /** True: only posts whose case still needs help. */
   hasOpenCase?: boolean;
+}
+
+/** GET /posts: a page of posts, filtered and sorted. */
+export interface PostListParams extends PostFeedFilters {
+  page?: number;
+  pageSize?: number;
+  /** Matches the content and the author's name. */
+  search?: string;
+  sortBy?: "createdAt" | "likeCount" | "commentCount";
+  sortOrder?: "asc" | "desc";
 }
 
 export interface PostFeedParams extends PostFeedFilters {
@@ -130,6 +146,16 @@ export interface PostAnalysis {
   suggestion?: PostAnalysisSuggestion | null;
   facets?: PostFacets | null;
   rescueCaseId?: string | null;
+}
+
+/** PATCH /posts/{id}/analysis/confirm: the author's accepted, possibly corrected, labels. */
+export interface ConfirmPostAnalysisPayload {
+  category: PostCategory;
+  species?: string | null;
+  district?: string | null;
+  province?: string | null;
+  needsRescue: boolean;
+  tags?: string[];
 }
 
 // PostAnalysisMetricsDto: one row per prompt version and model.

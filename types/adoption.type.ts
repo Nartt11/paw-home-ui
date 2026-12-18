@@ -55,6 +55,8 @@ export interface AdoptionCreatePayload {
   experience: string;
   liveCondition: string;
   housingCondition: "HOUSE" | "APARTMENT" | "DORMITORY" | "FARM" | "OTHER";
+  /** Required (true) when the pet has compatibility warnings for this applicant. */
+  acknowledgedWarnings?: boolean;
 }
 
 export interface AdoptionListParams {

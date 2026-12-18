@@ -39,6 +39,7 @@ import {
   MAX_PET_IMAGE_SIZE,
   MAX_PET_IMAGES,
   PET_HEALTH_STATUS_VALUES,
+  SELF_OWNED,
   toCreatePetPayload,
   type CreatePetFormInput,
   type CreatePetFormValues,
@@ -60,6 +61,8 @@ export interface CreateNewPetProps {
   onOpenChange: (open: boolean) => void;
   submitting?: boolean;
   organizations?: OrganizationSummary[];
+  /** A person registering their own pet: no centre to pick. */
+  personal?: boolean;
   onSubmit?: (values: Partial<PetCreatePayload>) => void;
 }
 
@@ -106,6 +109,7 @@ export function PetCreateNew({
   onOpenChange,
   submitting,
   organizations = [],
+  personal = false,
   onSubmit,
 }: CreateNewPetProps) {
   const imageInputRef = React.useRef<HTMLInputElement | null>(null);
@@ -147,8 +151,11 @@ export function PetCreateNew({
     [];
 
   // Người dùng tổ chức chỉ có một lựa chọn trung tâm
-  const onlyOrganizationId =
-    organizations.length === 1 ? organizations[0].organizationId : undefined;
+  const onlyOrganizationId = personal
+    ? SELF_OWNED
+    : organizations.length === 1
+      ? organizations[0].organizationId
+      : undefined;
 
   React.useEffect(() => {
     if (open && onlyOrganizationId) {
@@ -272,7 +279,7 @@ export function PetCreateNew({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="w-full p-0 sm:max-w-4xl">
         <DialogHeader className="px-6 pt-6">
-          <DialogTitle>Thêm thú cưng</DialogTitle>
+          <DialogTitle>{personal ? "Thêm bé nhà bạn" : "Thêm thú cưng"}</DialogTitle>
           <DialogDescription>Nhập thông tin thú cưng.</DialogDescription>
         </DialogHeader>
 
@@ -477,6 +484,7 @@ export function PetCreateNew({
                 </FieldContent>
               </Field>
 
+              {personal ? null : (
               <Field className="md:col-span-2">
                 <FieldLabel>Trung tâm</FieldLabel>
                 <FieldContent>
@@ -508,6 +516,7 @@ export function PetCreateNew({
                   <FieldError errors={[errors.shelterId]} />
                 </FieldContent>
               </Field>
+              )}
 
               <Field className="md:col-span-2">
                 <FieldLabel htmlFor="pet-rescue-case">

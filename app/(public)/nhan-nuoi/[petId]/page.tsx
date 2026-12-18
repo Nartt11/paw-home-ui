@@ -25,6 +25,10 @@ import { toast } from "sonner";
 
 import { APP_ROUTES } from "@/constants/routes";
 import { useCurrentUser } from "@/hooks/use-current-user";
+import { usePetMatch } from "@/hooks/use-matching";
+import { PetMatchCard } from "@/components/matching/PetMatchCard";
+import { StartChatButton } from "@/components/chat/ChatButtons";
+import { Checkbox } from "@/components/ui/checkbox";
 import adoptionService from "@/services/adoption/adoption";
 import petService, { petDetailsService } from "@/services/pet/pet";
 import {
@@ -126,6 +130,12 @@ export default function AdoptionPetDetailPage() {
   });
   const selectedHousing = useWatch({ control: form.control, name: "housingCondition" });
 
+  const signedIn = !!currentUserQuery.data;
+  // Same query as PetMatchCard: a warning must be read and confirmed before applying.
+  const matchQuery = usePetMatch(petId, signedIn);
+  const matchWarnings = matchQuery.data?.warnings ?? [];
+  const [warningsRead, setWarningsRead] = React.useState(false);
+
   const createAdoptionMutation = useMutation({
     mutationFn: adoptionService.createAdoption,
   });
@@ -175,6 +185,7 @@ export default function AdoptionPetDetailPage() {
         housingCondition: values.housingCondition,
         experience: values.experience.trim(),
         liveCondition: values.liveCondition.trim(),
+        acknowledgedWarnings: matchWarnings.length > 0 && warningsRead,
       });
 
       setSubmitSuccessMessage(
@@ -501,6 +512,10 @@ export default function AdoptionPetDetailPage() {
               </CardContent>
             </Card>
 
+            {pet.organization && isAdoptable ? (
+              <PetMatchCard petId={petId as string} signedIn={signedIn} />
+            ) : null}
+
             {/* Caretaker / Organization Card */}
             {pet.organization ? (
               <Card className="rounded-[28px] border-slate-200 shadow-[0_24px_60px_rgba(15,23,42,0.06)] bg-white overflow-hidden">
@@ -594,7 +609,13 @@ export default function AdoptionPetDetailPage() {
                     )}
                     <div>
                       <h4 className="text-sm font-bold text-slate-900">
-                        {pet.owner.name}
+                        {pet.owner.ownerType === "USER" && pet.owner.ownerId ? (
+                          <Link href={APP_ROUTES.userProfile(pet.owner.ownerId)} className="hover:underline">
+                            {pet.owner.name}
+                          </Link>
+                        ) : (
+                          pet.owner.name
+                        )}
                       </h4>
                       <p className="text-xs text-slate-500">
                         Chủ sở hữu
@@ -647,6 +668,15 @@ export default function AdoptionPetDetailPage() {
                       </p>
                     )}
                   </div>
+
+                  {/* A person's pet: write to them here. A centre's pet is contacted through the centre above. */}
+                  {signedIn && pet.owner.ownerType === "USER" && pet.owner.ownerId && pet.owner.ownerId !== currentUserQuery.data?.userId ? (
+                    <StartChatButton
+                      // One general conversation per pair of people: the same one opens from anywhere.
+                      payload={{ type: "GENERAL", participantId: pet.owner.ownerId }}
+                      label={`Nhắn cho ${pet.owner.name}`}
+                    />
+                  ) : null}
                 </CardContent>
               </Card>
             ) : null}
@@ -773,6 +803,25 @@ export default function AdoptionPetDetailPage() {
                   </FieldDescription>
                 </Field>
 
+                {matchWarnings.length > 0 ? (
+                  <div className="space-y-2 rounded-2xl bg-rose-50 p-4 text-sm text-rose-900">
+                    <p className="font-semibold">Lưu ý trước khi nộp đơn</p>
+                    <ul className="list-disc space-y-1 pl-5">
+                      {matchWarnings.map((w) => (
+                        <li key={w.code}>{w.text}</li>
+                      ))}
+                    </ul>
+                    <label htmlFor="warnings-read" className="flex cursor-pointer items-center gap-2 pt-1 font-medium">
+                      <Checkbox
+                        id="warnings-read"
+                        checked={warningsRead}
+                        onCheckedChange={(v) => setWarningsRead(v === true)}
+                      />
+                      Tôi đã đọc và vẫn muốn nộp đơn
+                    </label>
+                  </div>
+                ) : null}
+
                 <div className="flex gap-3 justify-end pt-4">
                   <Button
                     type="button"
@@ -785,7 +834,7 @@ export default function AdoptionPetDetailPage() {
                   <Button
                     type="submit"
                     className="h-11 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold px-6"
-                    disabled={createAdoptionMutation.isPending}
+                    disabled={createAdoptionMutation.isPending || (matchWarnings.length > 0 && !warningsRead)}
                   >
                     {createAdoptionMutation.isPending
                       ? "Đang gửi..."

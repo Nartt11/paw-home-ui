@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { Loader2, Send, Trash2 } from "lucide-react";
@@ -10,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { FieldError } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { APP_ROUTES } from "@/constants/routes";
 import { useCreateComment, useDeleteComment, usePostComments } from "@/hooks/use-post-interactions";
 import { useRequireLogin } from "@/hooks/use-require-login";
 import { formatRelativeTime } from "@/lib/rescue-case-display";
@@ -114,9 +116,12 @@ export function CommentSection({ postId, canModerate = false }: CommentSectionPr
               </Avatar>
               <div className="min-w-0 flex-1 rounded-xl bg-muted/60 px-3 py-2">
                 <p className="text-xs">
-                  <span className="font-semibold text-foreground">
+                  <Link
+                    href={APP_ROUTES.userProfile(comment.authorId)}
+                    className="font-semibold text-foreground hover:underline"
+                  >
                     {comment.authorName}
-                  </span>
+                  </Link>
                   <span className="ml-2 text-muted-foreground">
                     {formatRelativeTime(comment.createdAt)}
                   </span>

@@ -42,7 +42,11 @@ export interface PetSummary {
   /** The organization the pet was adopted from. */
   sourceOrganization?: { organizationId: string; name: string };
 }
+export type PetVisibility = "PRIVATE" | "PUBLIC";
+
 export interface Pet extends Omit<PetSummary, "imageUrl"> {
+  /** Private: only whoever manages the pet and admins can open it or see it in lists. */
+  visibility?: PetVisibility;
   color: string;
   weight: number;
   description: string;
@@ -68,9 +72,12 @@ export interface Owner {
 
 export type PetOrganization = Pick<Organization, "organizationId" | "name">;
 export type PetOwnershipType = "USER" | "ORGANIZATION";
+export type MedicalRecordType = "VACCINATION" | "TREATMENT" | "SURGERY";
+
 export interface PetMedicalRecord {
   recordId: string;
   petId: string;
+  recordType?: MedicalRecordType;
   description: string;
   vaccine: string;
   diagnosis: string;
@@ -105,6 +112,8 @@ export interface PetListParams extends ListParams {
   organizationId?: string;
   /** Province code or name. */
   province?: string;
+  /** Comma-separated health statuses, e.g. "UNDER_TREATMENT,RECOVERING". */
+  healthStatus?: string;
 }
 
 export interface PetBreed {
@@ -163,7 +172,9 @@ export interface PetMediaPatchParams {
   petId: string;
   mediaId: string;
 }
+/** POST /pets/{id}/medical-records: every field is required by the backend; recordDate is yyyy-MM-dd. */
 export interface PetMedicalRecordCreatePayload {
+  recordType: MedicalRecordType;
   description: string;
   vaccine: string;
   diagnosis: string;

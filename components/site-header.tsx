@@ -22,6 +22,7 @@ const SECTIONS: Array<{ href: string; label: string }> = [
   { href: APP_ROUTES.BANNER_MANAGEMENT, label: "Quản lý banner" },
   { href: APP_ROUTES.RESCUE_CASE_MANAGEMENT, label: "Quản lý cứu trợ" },
   { href: APP_ROUTES.RESCUE_QUEUE, label: "Hàng chờ cứu hộ" },
+  { href: APP_ROUTES.FLAGGED_CASES, label: "Ca bị gắn cờ" },
   { href: APP_ROUTES.ADOPTION_MANAGEMENT, label: "Quản lý nhận nuôi" },
   { href: APP_ROUTES.FOLLOWUP_ALERTS, label: "Việc sau nhận nuôi" },
   { href: APP_ROUTES.PROFILE, label: "Trang cá nhân" },

@@ -16,7 +16,7 @@ export const followupKeys = {
   form: (token: string) => [...followupKeys.all, "form", token] as const,
   timeline: (applicationId: string) => [...followupKeys.all, "timeline", applicationId] as const,
   alerts: (status?: FollowupAlertStatus) => [...followupKeys.all, "alerts", status ?? "all"] as const,
-  myPets: () => ["pets", "mine"] as const,
+  myPets: () => petKeys.mine(),
 };
 
 export function useFollowupForm(token?: string) {
@@ -32,6 +32,31 @@ export function useRespondFollowup() {
   return useMutation({
     mutationFn: ({ token, answers }: { token: string; answers: FollowupAnswers }) =>
       followupService.respond(token, answers),
+  });
+}
+
+export function useAnswerFollowup(applicationId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ followupId, answers }: { followupId: string; answers: FollowupAnswers }) =>
+      followupService.answer(followupId, answers),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: followupKeys.timeline(applicationId) }),
+  });
+}
+
+export function useFollowupPreference(applicationId: string) {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (enabled: boolean) => followupService.setPreference(applicationId, enabled),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: followupKeys.timeline(applicationId) }),
+  });
+}
+
+export function useFollowupMetrics(enabled = true) {
+  return useQuery({
+    queryKey: [...followupKeys.all, "metrics"],
+    queryFn: () => followupService.getAdminMetrics(),
+    enabled,
   });
 }
 

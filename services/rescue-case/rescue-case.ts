@@ -14,6 +14,8 @@ import {
   RescueCaseSearchParams,
   MyRescueCasesParams,
   RescueClaim,
+  CaseMatch,
+  RescueCasePriority,
 } from "@/types/rescue-case.type";
 import { ListParams, PaginatedResponse } from "@/types/api.type";
 
@@ -92,6 +94,29 @@ const rescueService = {
     );
   },
 
+  // GET /api/v1/rescue-cases/{id}/matches - cases that may be the same animal (reporter, handlers, admins)
+  getMatches(caseId: string) {
+    return http.get<CaseMatch[]>(apiEndpoints.rescueCases.matches(caseId));
+  },
+
+  // POST /api/v1/rescue-cases/{id}/matches/{suggestionId}/confirm - the owner says it is their pet
+  confirmMatch(caseId: string, suggestionId: string) {
+    return http.post<RescueCase>(apiEndpoints.rescueCases.confirmMatch(caseId, suggestionId));
+  },
+
+  // POST /api/v1/rescue-cases/{id}/matches/{suggestionId}/reject - not their pet
+  rejectMatch(caseId: string, suggestionId: string) {
+    return http.post<void>(apiEndpoints.rescueCases.rejectMatch(caseId, suggestionId));
+  },
+
+  // POST /api/v1/rescue-cases/{id}/convert-to-rescue - a found animal that needs a rescue after all
+  convertToRescue(caseId: string, priority?: RescueCasePriority) {
+    return http.post<RescueCase, { priority?: RescueCasePriority }>(
+      apiEndpoints.rescueCases.convertToRescue(caseId),
+      { priority },
+    );
+  },
+
   // POST /api/v1/rescue-cases - Report a new rescue case
   async createRescueCase(payload: RescueCasePayload): Promise<RescueCase> {
     return await http.post<RescueCase, RescueCasePayload>(
@@ -151,8 +176,8 @@ const rescueService = {
   },
 
   // POST /api/v1/rescue-cases/completions/{id}/approve - Approve rescue case completion
-  async approveRescueCompletion(id: string): Promise<any> {
-    return await http.post<any, void>(
+  async approveRescueCompletion(id: string): Promise<RescueCompletion> {
+    return await http.post<RescueCompletion, void>(
       apiEndpoints.rescueCases.approveCompletion(id),
     );
   },

@@ -44,6 +44,28 @@ export interface Followup {
   stillHasPet?: boolean;
 }
 
+/** GET /admin/followups/metrics. A rate is null while its denominator is zero. */
+export interface FollowupMetrics {
+  milestones: Array<{
+    milestone: FollowupMilestone;
+    asked: number;
+    responded: number;
+    unanswered: number;
+    responseRate: number | null;
+    stillHasPet: number;
+    stillHasPetRate: number | null;
+  }>;
+  alerts: {
+    red: number;
+    yellow: number;
+    unresolved: number;
+    medianMinutesToFirstAction: number | null;
+    onTimeRate: number | null;
+  };
+  outcomes: Array<{ outcomeType: string; reasonCode: string | null; count: number }>;
+  medianDaysToOutcome: number | null;
+}
+
 export type FollowupAlertStatus = "OPEN" | "IN_PROGRESS" | "RESOLVED";
 export type FollowupAlertResolution =
   | "ADVISED"

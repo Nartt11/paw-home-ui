@@ -6,7 +6,8 @@ import type {
   OrganizationMarkerParams,
   OrganizationStatus,
   OrganizationUpdatePayload,
-  MyOrganizationResponse,
+  AddOrganizationMemberPayload,
+  UpdateOrganizationMemberRolePayload,
 } from "@/types/organization.type";
 import organizationService from "@/services/organization";
 
@@ -19,6 +20,7 @@ export const organizationKeys = {
 
   details: () => [...organizationKeys.all, "detail"] as const,
   detail: (id: string) => [...organizationKeys.details(), id] as const,
+  overview: (id: string) => [...organizationKeys.details(), id, "overview"] as const,
 
   me: () => [...organizationKeys.all, "me"] as const,
 
@@ -46,6 +48,14 @@ export function useOrganizationDetail(id?: string) {
   return useQuery({
     queryKey: organizationKeys.detail(id ?? ""),
     queryFn: () => organizationService.getOrganizationById(id as string),
+    enabled: !!id,
+  });
+}
+
+export function useOrganizationOverview(id?: string) {
+  return useQuery({
+    queryKey: organizationKeys.overview(id ?? ""),
+    queryFn: () => organizationService.getOrganizationOverview(id as string),
     enabled: !!id,
   });
 }
@@ -203,7 +213,7 @@ export function useAddOrganizationMember() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, payload }: { id: string; payload: { email: string; role: string } }) =>
+    mutationFn: ({ id, payload }: { id: string; payload: AddOrganizationMemberPayload }) =>
       organizationService.addMember(id, payload),
 
     onSuccess: (data, variables) => {
@@ -221,7 +231,7 @@ export function useUpdateOrganizationMemberRole() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: ({ id, userId, payload }: { id: string; userId: string; payload: { role: string } }) =>
+    mutationFn: ({ id, userId, payload }: { id: string; userId: string; payload: UpdateOrganizationMemberRolePayload }) =>
       organizationService.updateMemberRole(id, userId, payload),
 
     onSuccess: (data, variables) => {

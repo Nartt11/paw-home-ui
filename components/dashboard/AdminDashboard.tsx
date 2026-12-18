@@ -6,6 +6,7 @@ import { Bar, BarChart, CartesianGrid, XAxis, YAxis } from "recharts";
 import { MinusIcon, TrendingDownIcon, TrendingUpIcon } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
+import { KpiCard } from "@/components/common/admin/KpiCard";
 import {
   Card,
   CardContent,
@@ -47,6 +48,7 @@ import {
   useDashboardTopOrganizations,
 } from "@/hooks/use-admin";
 import { useCurrentUser } from "@/hooks/use-current-user";
+import { STATUS_TONE_SOFT, statusDisplay, type StatusDisplay } from "@/lib/status-tone";
 import type {
   AdoptionTrendItem,
   KpiItem,
@@ -65,27 +67,36 @@ const KPI_LABELS: Array<{ key: keyof SystemKpis; label: string }> = [
   { key: "completedAdoptions", label: "Nhận nuôi hoàn tất" },
 ];
 
-const ADOPTION_SERIES = ["pending", "approved", "rejected", "completed"] as const;
+// Stacked bottom-up in the order an application moves: done, approved, waiting, refused.
+// Red and green never touch, so the stack still reads for red-green colour blindness.
+const ADOPTION_SERIES = ["completed", "approved", "pending", "rejected"] as const;
 
-// Bảng màu đã kiểm tra bằng validate_palette ở cả hai chế độ sáng và tối
+// Each status keeps its meaning everywhere in the app: green done, blue approved (in hand),
+// amber waiting, red refused. Checked with validate_palette in light and dark mode.
 const adoptionChartConfig = {
-  pending: {
-    label: "Chờ duyệt",
-    theme: { light: "#2a78d6", dark: "#3987e5" },
+  completed: {
+    label: "Hoàn tất",
+    theme: { light: "#0ca30c", dark: "#0ca30c" },
   },
   approved: {
     label: "Đã duyệt",
-    theme: { light: "#eb6834", dark: "#d95926" },
+    theme: { light: "#2a78d6", dark: "#3987e5" },
+  },
+  pending: {
+    label: "Chờ duyệt",
+    theme: { light: "#d99a00", dark: "#c98500" },
   },
   rejected: {
     label: "Từ chối",
-    theme: { light: "#1baf7a", dark: "#199e70" },
-  },
-  completed: {
-    label: "Hoàn tất",
-    theme: { light: "#eda100", dark: "#c98500" },
+    theme: { light: "#d03b3b", dark: "#d03b3b" },
   },
 } satisfies ChartConfig;
+
+/** "/quan-ly-nhan-nuoi/<id>" becomes "/quan-ly-nhan-nuoi?open=<id>", which opens that application. */
+function taskHref(actionUrl: string) {
+  const [, page, id] = actionUrl.split("/");
+  return id ? `/${page}?open=${encodeURIComponent(id)}` : `/${page ?? ""}`;
+}
 
 function SectionMessage({ children }: { children: React.ReactNode }) {
   return (
@@ -93,54 +104,21 @@ function SectionMessage({ children }: { children: React.ReactNode }) {
   );
 }
 
-function KpiCard({
-  label,
-  item,
-  loading,
-}: {
-  label: string;
-  item?: KpiItem;
-  loading: boolean;
-}) {
-  const TrendIcon =
-    item?.trend === "up"
-      ? TrendingUpIcon
-      : item?.trend === "down"
-        ? TrendingDownIcon
-        : MinusIcon;
-
+function KpiTrend({ item }: { item: KpiItem }) {
+  const TrendIcon = item.trend === "up" ? TrendingUpIcon : item.trend === "down" ? TrendingDownIcon : MinusIcon;
   return (
-    <Card size="sm">
-      <CardHeader>
-        <CardDescription>{label}</CardDescription>
-        {loading ? (
-          <Skeleton className="h-8 w-16" />
-        ) : (
-          // The small card shrinks its title through a group variant, so the
-          // number has to override that same variant to stay the largest text.
-          <CardTitle className="text-3xl leading-tight font-semibold tabular-nums group-data-[size=sm]/card:text-3xl">
-            {item?.value.toLocaleString("vi-VN") ?? "—"}
-          </CardTitle>
-        )}
-      </CardHeader>
-      {item ? (
-        <CardContent className="flex items-center gap-1 text-xs text-muted-foreground">
-          <TrendIcon className="size-3.5" />
-          {item.changePercent.toLocaleString("vi-VN", {
-            maximumFractionDigits: 1,
-          })}
-          % so với tháng trước
-        </CardContent>
-      ) : null}
-    </Card>
+    <span className="flex items-center gap-1">
+      <TrendIcon className="size-3.5" aria-hidden />
+      {item.changePercent.toLocaleString("vi-VN", { maximumFractionDigits: 1 })}% so với tháng trước
+    </span>
   );
 }
 
-const TASK_STATUS_LABEL: Record<string, string> = {
-  PENDING: "Chờ duyệt",
-  APPROVED: "Đã duyệt",
-  REJECTED: "Đã từ chối",
-  IN_PROGRESS: "Đang xử lý",
+const TASK_STATUS: Record<string, StatusDisplay> = {
+  PENDING: { label: "Chờ duyệt", tone: "warning" },
+  IN_PROGRESS: { label: "Đang xử lý", tone: "info" },
+  APPROVED: { label: "Đã duyệt", tone: "info" },
+  REJECTED: { label: "Đã từ chối", tone: "danger" },
 };
 
 function AdoptionTrendChart({ items }: { items: AdoptionTrendItem[] }) {
@@ -381,8 +359,8 @@ export function AdminDashboard() {
             <KpiCard
               key={key}
               label={label}
-              item={overviewQuery.data?.kpis[key]}
-              loading={overviewQuery.isPending}
+              value={overviewQuery.isPending ? undefined : (overviewQuery.data?.kpis[key]?.value ?? null)}
+              hint={overviewQuery.data?.kpis[key] ? <KpiTrend item={overviewQuery.data.kpis[key]} /> : undefined}
             />
           ))}
         </div>
@@ -469,15 +447,18 @@ export function AdminDashboard() {
                     key={task.taskId}
                     className="flex items-center justify-between gap-3 py-2 text-sm"
                   >
-                    {/* actionUrl trỏ tới /<trang>/<id>, FE chỉ có trang danh sách */}
+                    {/* actionUrl is /<list page>/<id>; the list page opens that item from ?open=<id> */}
                     <Link
-                      href={`/${task.actionUrl.split("/")[1] ?? ""}`}
+                      href={taskHref(task.actionUrl)}
                       className="min-w-0 truncate hover:underline"
                     >
                       {task.title}
                     </Link>
-                    <Badge variant="outline" className="shrink-0">
-                      {TASK_STATUS_LABEL[task.status] ?? task.status}
+                    <Badge
+                      variant="outline"
+                      className={`shrink-0 ${STATUS_TONE_SOFT[statusDisplay(TASK_STATUS, task.status).tone]}`}
+                    >
+                      {statusDisplay(TASK_STATUS, task.status).label}
                     </Badge>
                   </li>
                 ))}

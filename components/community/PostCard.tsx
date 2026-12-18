@@ -2,12 +2,15 @@
 
 import * as React from "react";
 import Image from "next/image";
-import { Heart, LifeBuoy, MessageCircle, Share2 } from "lucide-react";
+import Link from "next/link";
+import { Heart, LifeBuoy, MessageCircle, Share2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 import { CommentSection } from "@/components/community/CommentSection";
+import { PaymentNotice } from "@/components/community/PaymentNotice";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { POST_CATEGORY_LABEL } from "@/constants/post";
 import { Button } from "@/components/ui/button";
 import { APP_ROUTES } from "@/constants/routes";
 import { useTogglePostLike } from "@/hooks/use-post-interactions";
@@ -17,17 +20,17 @@ import {
   formatRelativeTime,
 } from "@/lib/rescue-case-display";
 import { cn } from "@/lib/utils";
-import type { PostCategory, PostSummary } from "@/types/post.type";
-
-const CATEGORY_LABEL: Record<PostCategory, string> = {
-  RESCUE: "Cứu hộ",
-  ADOPTION: "Nhận nuôi",
-  LOST: "Thú lạc",
-  FOUND: "Tìm thấy",
-  GENERAL: "Chia sẻ",
-};
+import type { FeedReason, PostSummary } from "@/types/post.type";
 
 const MAX_IMAGES = 4;
+
+const FEED_REASON_LABEL: Record<FeedReason, string> = {
+  NEEDS_HELP: "Ca đang cần giúp",
+  LIKE_YOUR_LIKES: "Giống bài bạn đã thích",
+  NEAR_YOU: "Gần bạn",
+  POPULAR: "Nhiều người quan tâm",
+  NEW: "Mới đăng",
+};
 
 export interface PostCardProps {
   post: PostSummary;
@@ -64,7 +67,9 @@ export function PostCard({
   defaultCommentsOpen = false,
 }: PostCardProps) {
   const [commentsOpen, setCommentsOpen] = React.useState(defaultCommentsOpen);
-  const { requireLogin } = useRequireLogin();
+  const { requireLogin, currentUser } = useRequireLogin();
+  // The author answers the AI's reading on the post's own page.
+  const showAiLink = !defaultCommentsOpen && !!currentUser && currentUser.userId === post.authorId;
   const toggleLikeMutation = useTogglePostLike();
 
   const images = (post.imageUrls ?? []).slice(0, MAX_IMAGES);
@@ -91,21 +96,37 @@ export function PostCard({
           <AvatarFallback>{initial}</AvatarFallback>
         </Avatar>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-foreground">
+          <Link
+            href={APP_ROUTES.userProfile(post.authorId)}
+            className="block truncate text-sm font-semibold text-foreground hover:underline"
+          >
             {post.authorName}
-          </p>
+          </Link>
           <p className="text-xs text-muted-foreground">
             {formatRelativeTime(post.createdAt)}
+            {post.reasons?.length ? (
+              <span title="Vì sao bạn thấy bài này"> · {post.reasons.map((r) => FEED_REASON_LABEL[r]).join(" · ")}</span>
+            ) : null}
           </p>
         </div>
+        {showAiLink ? (
+          <Link
+            href={`/cong-dong/${post.postId}`}
+            className="inline-flex items-center gap-1 rounded-full border border-primary/30 px-2 py-0.5 text-xs font-medium text-primary hover:bg-primary/5"
+          >
+            <Sparkles className="size-3" aria-hidden /> AI đọc bài
+          </Link>
+        ) : null}
         {post.facets ? (
-          <Badge variant="outline">{CATEGORY_LABEL[post.facets.category]}</Badge>
+          <Badge variant="outline">{POST_CATEGORY_LABEL[post.facets.category]}</Badge>
         ) : null}
       </header>
 
       <p className="mt-3 whitespace-pre-line break-words text-sm leading-relaxed text-foreground">
         {post.content}
       </p>
+
+      {post.paymentNotice ? <PaymentNotice className="mt-3" /> : null}
 
       {images.length > 0 ? (
         <div

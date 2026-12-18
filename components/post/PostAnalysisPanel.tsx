@@ -1,7 +1,9 @@
 "use client";
 
 import { Badge } from "@/components/ui/badge";
+import { POST_CATEGORY_LABEL } from "@/constants/post";
 import { usePostAnalysis } from "@/hooks/use-post-analysis";
+import { usePetTaxonomy } from "@/hooks/use-pet";
 import type { PostAnalysisStatus, PostCategory } from "@/types/post.type";
 
 const STATUS_LABEL: Record<PostAnalysisStatus, string> = {
@@ -13,14 +15,6 @@ const STATUS_LABEL: Record<PostAnalysisStatus, string> = {
   FAILED: "Phân tích lỗi",
 };
 
-const CATEGORY_LABEL: Record<PostCategory, string> = {
-  RESCUE: "Cứu hộ",
-  ADOPTION: "Nhận nuôi",
-  LOST: "Thất lạc",
-  FOUND: "Tìm thấy",
-  GENERAL: "Chung",
-};
-
 function pct(value?: number | null) {
   return value == null ? "" : ` (${Math.round(value * 100)}%)`;
 }
@@ -28,6 +22,10 @@ function pct(value?: number | null) {
 /** Read-only: confirm / reject / retry belong to the post author in the backend. */
 export function PostAnalysisPanel({ postId }: { postId: string }) {
   const { data, isPending, isError } = usePostAnalysis(postId);
+  const taxonomy = usePetTaxonomy();
+  // the AI answers with the catalogue's English name; show the Vietnamese one
+  const speciesName = (name?: string | null) =>
+    (name && taxonomy.data?.find((t) => t.name === name)?.nameVi) || name || "—";
 
   if (isPending) return <p className="text-sm text-muted-foreground">Đang tải...</p>;
   if (isError || !data) {
@@ -37,8 +35,8 @@ export function PostAnalysisPanel({ postId }: { postId: string }) {
   const s = data.suggestion;
   const rows: [string, string][] = s
     ? [
-        ["Chủ đề", s.category ? CATEGORY_LABEL[s.category] + pct(s.categoryConfidence) : "—"],
-        ["Loài", (s.species ?? "—") + pct(s.speciesConfidence)],
+        ["Chủ đề", s.category ? POST_CATEGORY_LABEL[s.category] + pct(s.categoryConfidence) : "—"],
+        ["Loài", speciesName(s.species) + pct(s.speciesConfidence)],
         [
           "Khu vực",
           [s.district, s.province].filter(Boolean).join(", ") + pct(s.locationConfidence) || "—",

@@ -22,6 +22,8 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { ORGANIZATION_ROLES, SYSTEM_ROLES } from "@/constants/roles";
 import { useFollowupAlerts, useRecordAdoptionOutcome, useUpdateFollowupAlert } from "@/hooks/use-followup";
+import { useCurrentUser } from "@/hooks/use-current-user";
+import { FollowupMetricsPanel } from "@/components/followup/FollowupMetricsPanel";
 import { apiErrorMessage } from "@/lib/api-error";
 import { formatDateTime, formatRelativeTime } from "@/lib/datetime";
 import {
@@ -176,6 +178,8 @@ function FollowupAlerts() {
   const alertsQuery = useFollowupAlerts(status === "ACTIVE" ? undefined : status);
   const alerts = (alertsQuery.data ?? []).filter((alert) => (status === "ACTIVE" ? alert.status !== "RESOLVED" : true));
   const red = alerts.filter((alert) => alert.severity === "RED" && alert.status !== "RESOLVED").length;
+  const { data: me } = useCurrentUser();
+  const isAdmin = (me?.roles ?? []).some((role) => role.toUpperCase() === SYSTEM_ROLES.ADMIN);
 
   return (
     <div className="space-y-6">
@@ -183,6 +187,8 @@ function FollowupAlerts() {
         title="Việc sau nhận nuôi"
         description="Câu trả lời hỏi thăm đáng lo, yêu cầu tư vấn và yêu cầu trả bé. Việc khẩn lên đầu."
       />
+
+      {isAdmin ? <FollowupMetricsPanel /> : null}
 
       <Tabs value={status} onValueChange={(value) => setStatus(value as FollowupAlertStatus | "ACTIVE")}>
         <TabsList>

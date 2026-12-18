@@ -29,6 +29,7 @@ import GridSkeleton from "@/components/pet/GridSkeleton";
 import PetCard from "@/components/pet/PetCard";
 import { APP_ROUTES } from "@/constants/routes";
 import { useActiveBanners } from "@/hooks/use-banner";
+import type { Banner } from "@/types/banner.type";
 import {
   getOptionalSearchParam,
   useListUrlState,
@@ -74,6 +75,9 @@ export default function AdoptionPage() {
       : "ALL";
   // Province code; people adopt close to home, so this is the first filter that matters.
   const province = getOptionalSearchParam(searchParams.get("province")) ?? "ALL";
+  // Opened from a centre's page: only that centre's pets, with its name to show what is filtered.
+  const organizationId = getOptionalSearchParam(searchParams.get("organizationId"));
+  const organizationName = getOptionalSearchParam(searchParams.get("orgName"));
   const provincesQuery = useProvinces();
 
   const form = useForm<AdoptionSearchSchema>({
@@ -102,7 +106,7 @@ export default function AdoptionPage() {
   }, [form, normalizedGender, searchName, province]);
 
   const availablePetsQuery = useQuery({
-    queryKey: ["available-pets", { page, size, searchName, gender, province }],
+    queryKey: ["available-pets", { page, size, searchName, gender, province, organizationId }],
     queryFn: () =>
       petService.getAvailablePets({
         page: Math.max(page - 1, 0),
@@ -110,6 +114,7 @@ export default function AdoptionPage() {
         search: searchName || undefined,
         gender: normalizedGender === "ALL" ? undefined : normalizedGender,
         province: province === "ALL" ? undefined : province,
+        organizationId,
       }),
     placeholderData: (previousData) => previousData,
   });
@@ -122,7 +127,7 @@ export default function AdoptionPage() {
     [activeBannersQuery.data],
   );
 
-  const defaultBanner = React.useMemo(
+  const defaultBanner = React.useMemo<Banner>(
     () => ({
       bannerId: "default",
       title: "Mở cửa trái tim cho một người bạn bốn chân đang chờ được yêu thương.",
@@ -130,11 +135,17 @@ export default function AdoptionPage() {
         "Khám phá danh sách thú cưng đang sẵn sàng nhận nuôi, lọc nhanh theo nhu cầu của bạn và bắt đầu hành trình đem một mái ấm mới đến cho các bé.",
       mediaUrl:
         "https://images.unsplash.com/photo-1517849845537-4d257902454a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&w=1600",
+      mediaId: "",
       linkUrl: "#pet-list",
+      linkType: "INTERNAL",
       targetPage: PUBLIC_BANNER_TARGETS.ADOPTION,
       displayOrder: 0,
-      isActive: true,
-    } as any),
+      startDate: "",
+      endDate: "",
+      active: true,
+      createdAt: "",
+      updatedAt: "",
+    }),
     [],
   );
 
@@ -155,9 +166,12 @@ export default function AdoptionPage() {
     return () => window.clearInterval(timer);
   }, [banners.length]);
 
-  React.useEffect(() => {
+  // A different set of banners starts again from the first one (adjusted while rendering, not in an effect).
+  const [bannerCount, setBannerCount] = React.useState(banners.length);
+  if (bannerCount !== banners.length) {
+    setBannerCount(banners.length);
     setCurrentIndex(0);
-  }, [banners.length]);
+  }
 
   const normalizedIndex = banners.length > 0 ? currentIndex % banners.length : 0;
   const currentBanner = banners[normalizedIndex];
@@ -192,6 +206,8 @@ export default function AdoptionPage() {
       q: undefined,
       gender: undefined,
       province: undefined,
+      organizationId: undefined,
+      orgName: undefined,
     });
   };
 
@@ -323,7 +339,7 @@ export default function AdoptionPage() {
               <motion.div
                 whileHover={{ y: -6, scale: 1.02 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                className="group relative rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-md shadow-xl transition-all duration-300 hover:border-orange-500/40 hover:bg-white/10"
+                className="group relative hidden sm:block rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-md shadow-xl transition-all duration-300 hover:border-orange-500/40 hover:bg-white/10"
               >
                 <div className="flex items-center gap-3 text-orange-300 transition-colors group-hover:text-orange-400">
                   <div className="rounded-lg bg-orange-500/10 p-2 group-hover:bg-orange-500/20">
@@ -339,7 +355,7 @@ export default function AdoptionPage() {
               <motion.div
                 whileHover={{ y: -6, scale: 1.02 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                className="group relative rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-md shadow-xl transition-all duration-300 hover:border-orange-500/40 hover:bg-white/10"
+                className="group relative hidden sm:block rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-md shadow-xl transition-all duration-300 hover:border-orange-500/40 hover:bg-white/10"
               >
                 <div className="flex items-center gap-3 text-orange-300 transition-colors group-hover:text-orange-400">
                   <div className="rounded-lg bg-orange-500/10 p-2 group-hover:bg-orange-500/20">
@@ -370,6 +386,20 @@ export default function AdoptionPage() {
                 Tìm theo tên hoặc lọc theo giới tính, rồi mở hồ sơ để gửi đơn
                 nhận nuôi.
               </p>
+              {organizationId ? (
+                <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 py-1 pl-3 pr-1 text-sm text-orange-900">
+                  <span>
+                    Các bé của <strong>{organizationName ?? "một trung tâm"}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    className="rounded-full px-2 py-0.5 text-orange-800 hover:bg-orange-100 focus-visible:outline-2 focus-visible:outline-orange-600"
+                    onClick={() => setParams({ page: 1, organizationId: undefined, orgName: undefined })}
+                  >
+                    Xem tất cả
+                  </button>
+                </div>
+              ) : null}
             </div>
             <div className="rounded-2xl bg-orange-50 px-4 py-3 text-sm text-orange-700">
               Hiện có{" "}
@@ -381,8 +411,8 @@ export default function AdoptionPage() {
           </div>
 
           <form onSubmit={onSubmit} className="mt-8">
-            <FieldGroup className="gap-4 md:grid md:grid-cols-[1.6fr_1fr_0.9fr_auto_auto] md:items-end">
-              <Field>
+            <FieldGroup className="grid grid-cols-2 gap-3 md:grid-cols-[1.6fr_1fr_0.9fr_auto_auto] md:items-end md:gap-4">
+              <Field className="col-span-2 md:col-span-1">
                 <FieldLabel htmlFor="adoption-search">Tên thú cưng</FieldLabel>
                 <div className="relative">
                   <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-400" />
@@ -484,8 +514,8 @@ export default function AdoptionPage() {
             )}
           </div>
 
-          <div className="mt-8 flex flex-col gap-4 border-t border-slate-100 pt-6 md:flex-row md:items-center md:justify-between">
-            <p className="text-sm text-slate-500">
+          <div className="mt-8 flex items-center justify-between gap-4 border-t border-slate-100 pt-6">
+            <p className="hidden text-sm text-slate-500 sm:block">
               Trang{" "}
               <span className="font-semibold text-slate-900">
                 {currentPage}
@@ -493,7 +523,7 @@ export default function AdoptionPage() {
               /{totalPages}
             </p>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-start">
               <Button
                 variant="outline"
                 className="rounded-xl"
@@ -503,11 +533,15 @@ export default function AdoptionPage() {
                 Trước
               </Button>
 
+              {/* phones: just where you are; the numbers fit from the sm breakpoint */}
+              <span className="text-sm text-slate-500 sm:hidden">
+                Trang <span className="font-semibold text-slate-900">{currentPage}</span>/{totalPages}
+              </span>
               {paginationItems.map((item) => (
                 <Button
                   key={item}
                   variant={item === currentPage ? "default" : "outline"}
-                  className="min-w-10 rounded-xl"
+                  className="hidden min-w-10 rounded-xl sm:inline-flex"
                   onClick={() => setPage(item)}
                 >
                   {item}
