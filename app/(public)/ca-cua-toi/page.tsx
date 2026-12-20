@@ -15,7 +15,7 @@ import { APP_ROUTES } from "@/constants/routes";
 import { useMyRescueCases, useMyRescueClaims, useRescueCaseDetail } from "@/hooks/use-rescue-case";
 import { formatRelativeTime, formatTimeLeft } from "@/lib/datetime";
 import { speciesLabel } from "@/lib/pet-display";
-import { RESCUE_STATUS_LABEL, rescuePriorityLabel, rescueStatusBadge } from "@/lib/rescue-case-display";
+import { RESCUE_CASE_TYPE_LABEL, RESCUE_STATUS_LABEL, rescuePriorityLabel, rescueStatusBadge } from "@/lib/rescue-case-display";
 import type { RescueCaseStatus } from "@/types/rescue-case.type";
 
 function EmptyState({ icon, title, text, action }: { icon: React.ReactNode; title: string; text: string; action: React.ReactNode }) {
@@ -30,9 +30,9 @@ function EmptyState({ icon, title, text, action }: { icon: React.ReactNode; titl
 }
 
 function MyCases() {
-  // ?case=<id> opens that case, e.g. from a notification.
+  // ?case=<id> opens that case, e.g. from a notification; ?tab=reported opens my reports.
   const searchParams = useSearchParams();
-  const [tab, setTab] = React.useState("helping");
+  const [tab, setTab] = React.useState(searchParams.get("tab") === "reported" ? "reported" : "helping");
   const [selectedId, setSelectedId] = React.useState<string | null>(searchParams.get("case"));
   const claimsQuery = useMyRescueClaims();
   const reportedQuery = useMyRescueCases({ page: 0, pageSize: 50 });
@@ -42,7 +42,7 @@ function MyCases() {
   const reported = reportedQuery.data?.content ?? [];
 
   // Land on the reports tab when I am not helping with anything.
-  const [chosen, setChosen] = React.useState(false);
+  const [chosen, setChosen] = React.useState(searchParams.get("tab") === "reported");
   if (!chosen && claimsQuery.isSuccess && reportedQuery.isSuccess) {
     setChosen(true);
     if (claims.length === 0 && reported.length > 0) setTab("reported");
@@ -126,6 +126,9 @@ function MyCases() {
                 <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-semibold">{speciesLabel({ species: item.species })}</span>
+                    {item.caseType && item.caseType !== "RESCUE" ? (
+                      <Badge variant="secondary">{RESCUE_CASE_TYPE_LABEL[item.caseType]}</Badge>
+                    ) : null}
                     <Badge variant="outline" className={rescueStatusBadge(item.status)}>
                       {RESCUE_STATUS_LABEL[item.status]}
                     </Badge>

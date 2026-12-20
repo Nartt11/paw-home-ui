@@ -26,6 +26,7 @@ import { APP_ROUTES } from "@/constants/routes";
 import { useMyPets } from "@/hooks/use-followup";
 import { useChangePetVisibility } from "@/hooks/use-my-pets";
 import { useCreatePet, useDeletePet, usePetDetail, useUpdatePet } from "@/hooks/use-pet";
+import { useMyRescueCases } from "@/hooks/use-rescue-case";
 import { apiErrorMessage } from "@/lib/api-error";
 import { breedLabel, formatPetAge, petGenderLabel, petHealthLabel, speciesLabel } from "@/lib/pet-display";
 import type { PetSummary } from "@/types/pet.type";
@@ -102,6 +103,13 @@ function MyPets() {
   const [health, setHealth] = React.useState<PetSummary | null>(null);
   const [removing, setRemoving] = React.useState<PetSummary | null>(null);
   const deletePet = useDeletePet();
+  // My lost reports carry no pet id here, so a single open one is opened directly and several
+  // land on the list of my reports.
+  const hasLostPet = pets.some((pet) => pet.status === "LOST");
+  const myCasesQuery = useMyRescueCases({ page: 0, pageSize: 50, status: ["REPORTED", "IN_PROGRESS"] }, hasLostPet);
+  const openLostCases = (myCasesQuery.data?.content ?? []).filter((c) => c.caseType === "LOST");
+  const lostCaseHref =
+    openLostCases.length === 1 ? `/ca-cua-toi?tab=reported&case=${openLostCases[0].caseId}` : "/ca-cua-toi?tab=reported";
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 py-10">
@@ -211,7 +219,7 @@ function MyPets() {
                     <VisibilityToggle petId={pet.petId} />
                     {lost ? (
                       <Button asChild variant="outline" size="sm" className="w-full">
-                        <Link href="/ca-cua-toi">
+                        <Link href={lostCaseHref}>
                           <Search aria-hidden /> Xem ca báo lạc và gợi ý ghép
                         </Link>
                       </Button>
