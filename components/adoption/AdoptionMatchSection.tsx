@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import type { MatchCertainty, MatchLevel, MatchResult } from "@/types/adoption.type";
 
-const LEVEL: Record<MatchLevel, { label: string; className: string }> = {
+export const MATCH_LEVEL: Record<MatchLevel, { label: string; className: string }> = {
   HIGH: { label: "Rất phù hợp", className: "bg-emerald-50 text-emerald-700" },
   MEDIUM: { label: "Khá phù hợp", className: "bg-sky-50 text-sky-700" },
   LOW: { label: "Ít phù hợp", className: "bg-amber-50 text-amber-700" },
@@ -27,7 +27,7 @@ const STATUS_ICON = {
 /** Explainable compatibility between the applicant's profile and the pet's traits. */
 export function AdoptionMatchSection({ match }: { match?: MatchResult | null }) {
   if (!match) return null;
-  const level = LEVEL[match.level];
+  const level = MATCH_LEVEL[match.level];
 
   return (
     <section className="space-y-3 rounded-3xl border p-5">

@@ -4,6 +4,7 @@ import { MapPin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 
+import { MATCH_LEVEL } from "@/components/adoption/AdoptionMatchSection";
 import { APP_ROUTES } from "@/constants/routes";
 import {
   PET_STATUS_BADGE_SOLID,
@@ -94,6 +95,19 @@ export default function PetCard({
             <MapPin size={14} className="shrink-0 text-orange-600" aria-hidden />
             <span className="line-clamp-1">{location}</span>
           </div>
+
+          {pet.match ? (
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              <span
+                className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${MATCH_LEVEL[pet.match.level].className}`}
+              >
+                {MATCH_LEVEL[pet.match.level].label}
+              </span>
+              {pet.match.score != null ? (
+                <span className="text-slate-500">{Math.round(pet.match.score)}/100</span>
+              ) : null}
+            </div>
+          ) : null}
 
           <dl className="space-y-2 rounded-2xl bg-slate-50 px-4 py-3 text-sm">
             <div className="flex items-baseline justify-between gap-3">
