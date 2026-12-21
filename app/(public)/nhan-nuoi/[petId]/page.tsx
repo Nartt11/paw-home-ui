@@ -264,7 +264,7 @@ export default function AdoptionPetDetailPage() {
                 {/* Badges */}
                 <div className="absolute left-6 top-6 flex flex-wrap gap-2 z-10">
                   {pet.vaccinated ? (
-                    <Badge className="rounded-full bg-emerald-500 text-white hover:bg-emerald-600 font-semibold px-2.5 py-0.5">
+                    <Badge className="rounded-full bg-primary text-white hover:bg-primary/90 font-semibold px-2.5 py-0.5">
                       Đã tiêm vaccine
                     </Badge>
                   ) : null}
@@ -310,7 +310,7 @@ export default function AdoptionPetDetailPage() {
                       className={cn(
                         "relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-2xl border-2 transition-all hover:opacity-90",
                         idx === activeImageIndex
-                          ? "border-orange-500 ring-4 ring-orange-500/10 scale-95"
+                          ? "border-primary ring-4 ring-primary/10 scale-95"
                           : "border-slate-200"
                       )}
                     >
@@ -330,12 +330,12 @@ export default function AdoptionPetDetailPage() {
             {/* Quick Highlights Grid */}
             <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
               <InfoCard
-                icon={<PawPrint className="h-5 w-5 text-orange-500" />}
+                icon={<PawPrint className="h-5 w-5 text-primary" />}
                 label="Tuổi"
                 value={formatPetAge(pet.age)}
               />
               <InfoCard
-                icon={<ShieldPlus className="h-5 w-5 text-emerald-500" />}
+                icon={<ShieldPlus className="h-5 w-5 text-primary" />}
                 label="Sức khỏe"
                 value={getHealthLabel(pet.healthStatus)}
               />
@@ -481,11 +481,11 @@ export default function AdoptionPetDetailPage() {
                 <div className="mt-6 space-y-4">
                   <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-white/80 space-y-2">
                     <p className="flex items-center gap-2">
-                      <span className="h-2 w-2 rounded-full bg-orange-400"></span>
+                      <span className="h-2 w-2 rounded-full bg-primary/70"></span>
                       Trạng thái: <strong>{getPetStatusLabel(pet.status)}</strong>
                     </p>
                     <p className="flex items-center gap-2">
-                      <span className="h-2 w-2 rounded-full bg-orange-400"></span>
+                      <span className="h-2 w-2 rounded-full bg-primary/70"></span>
                       Đơn vị quản lý: <strong>{pet.organization?.name || "Cộng đồng"}</strong>
                     </p>
                   </div>
@@ -496,7 +496,7 @@ export default function AdoptionPetDetailPage() {
                     className={cn(
                       "w-full h-12 rounded-2xl text-base font-bold shadow-lg transition-all",
                       isAdoptable
-                        ? "bg-white text-slate-900 hover:bg-slate-100 hover:shadow-orange-500/10 cursor-pointer"
+                        ? "bg-white text-slate-900 hover:bg-slate-100 hover:shadow-primary/10 cursor-pointer"
                         : "bg-white/20 text-white/50 border border-white/10 cursor-not-allowed"
                     )}
                   >
@@ -538,7 +538,7 @@ export default function AdoptionPetDetailPage() {
                         />
                       </div>
                     ) : (
-                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-orange-100 text-orange-600 font-bold text-lg">
+                      <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/5 text-primary font-bold text-lg">
                         {pet.organization.name.charAt(0)}
                       </div>
                     )}
@@ -689,7 +689,7 @@ export default function AdoptionPetDetailPage() {
         <DialogContent className="sm:max-w-lg rounded-3xl p-6 overflow-hidden bg-white">
           <DialogHeader>
             <DialogTitle className="text-2xl font-black text-slate-900 flex items-center gap-2">
-              <FileText className="h-6 w-6 text-orange-500" />
+              <FileText className="h-6 w-6 text-primary" />
               Đăng ký nhận nuôi {pet.name}
             </DialogTitle>
             <DialogDescription className="text-slate-500">
@@ -710,14 +710,14 @@ export default function AdoptionPetDetailPage() {
               </div>
               <Button
                 asChild
-                className="mt-2 rounded-xl bg-orange-500 text-white hover:bg-orange-600 px-6 h-11"
+                className="mt-2 rounded-xl bg-primary text-white hover:bg-primary/90 px-6 h-11"
               >
                 <Link href={APP_ROUTES.LOGIN}>Đăng nhập ngay</Link>
               </Button>
             </div>
           ) : submitSuccessMessage ? (
             <div className="mt-4 flex flex-col items-center justify-center py-6 text-center">
-              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 mb-4">
+              <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/5 text-primary mb-4">
                 <CheckCircle2 className="h-8 w-8 animate-bounce" />
               </div>
               <h3 className="text-lg font-bold text-slate-900">Gửi đơn thành công!</h3>
@@ -750,8 +750,8 @@ export default function AdoptionPetDetailPage() {
                           key={option.value}
                           className={`cursor-pointer rounded-full border px-4 py-2 text-sm transition ${
                             checked
-                              ? "border-orange-500 bg-orange-500 text-white"
-                              : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-orange-50"
+                              ? "border-primary bg-primary text-white"
+                              : "border-slate-200 bg-slate-50 text-slate-700 hover:bg-primary/5"
                           }`}
                         >
                           <input
@@ -775,7 +775,7 @@ export default function AdoptionPetDetailPage() {
                   <Textarea
                     id="experience"
                     rows={4}
-                    className="min-h-24 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
+                    className="min-h-24 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/20"
                     placeholder="Mô tả kinh nghiệm chăm sóc thú cưng của bạn (ít nhất 20 ký tự)..."
                     {...form.register("experience")}
                   />
@@ -791,7 +791,7 @@ export default function AdoptionPetDetailPage() {
                   <Textarea
                     id="liveCondition"
                     rows={4}
-                    className="min-h-24 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20"
+                    className="min-h-24 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none placeholder:text-slate-400 focus:border-primary focus:ring-2 focus:ring-primary/20"
                     placeholder="Không gian sống, lịch làm việc, thành viên gia đình, sự đồng thuận nuôi bé..."
                     {...form.register("liveCondition")}
                   />
@@ -833,7 +833,7 @@ export default function AdoptionPetDetailPage() {
                   </Button>
                   <Button
                     type="submit"
-                    className="h-11 rounded-xl bg-orange-500 hover:bg-orange-600 text-white font-bold px-6"
+                    className="h-11 rounded-xl bg-primary hover:bg-primary/90 text-white font-bold px-6"
                     disabled={createAdoptionMutation.isPending || (matchWarnings.length > 0 && !warningsRead)}
                   >
                     {createAdoptionMutation.isPending

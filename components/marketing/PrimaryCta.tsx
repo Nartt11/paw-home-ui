@@ -11,11 +11,11 @@ const primaryCtaVariants = cva(
     variants: {
       variant: {
         warm:
-          "bg-linear-to-br from-orange-500 to-rose-500 text-white shadow-[0_8px_24px_rgba(255,145,50,0.35)]",
+          "bg-primary text-white shadow-[0_8px_24px_rgba(46,125,50,0.35)]",
         ocean:
-          "bg-linear-to-br from-[#03354F] to-[#064a70] text-white shadow-[0_8px_24px_rgba(3,53,79,0.3)]",
+          "bg-foreground text-background shadow-[0_8px_24px_rgba(33,33,33,0.3)]",
         mint:
-          "bg-linear-to-br from-emerald-500 to-sky-500 text-white shadow-[0_8px_28px_rgba(45,212,191,0.28)]",
+          "bg-primary/90 text-white shadow-[0_8px_28px_rgba(46,125,50,0.28)]",
         glass: "border border-white/40 bg-white/10 text-white backdrop-blur-md",
       },
       size: {

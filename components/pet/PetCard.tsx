@@ -55,7 +55,7 @@ export default function PetCard({
 
           <div className="absolute left-4 top-4 flex flex-wrap gap-2">
             {pet.vaccinated ? (
-              <span className="rounded-full bg-emerald-700 px-3 py-1 text-xs font-semibold text-white">
+              <span className="rounded-full bg-primary px-3 py-1 text-xs font-semibold text-white">
                 Đã tiêm vaccine
               </span>
             ) : null}
@@ -91,7 +91,7 @@ export default function PetCard({
           </p>
 
           <div className="flex items-center gap-2 text-sm text-slate-600">
-            <MapPin size={14} className="shrink-0 text-orange-600" aria-hidden />
+            <MapPin size={14} className="shrink-0 text-primary" aria-hidden />
             <span className="line-clamp-1">{location}</span>
           </div>
 

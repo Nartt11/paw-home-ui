@@ -481,7 +481,7 @@ export default function RescueCaseManagementPage() {
           ) : !completionsQuery.data?.content ||
             completionsQuery.data.content.length === 0 ? (
             <div className="rounded-xl border border-dashed bg-muted/10 p-6 flex flex-col items-center justify-center text-center gap-1.5 text-muted-foreground">
-              <CheckCircle2 className="h-6 w-6 text-emerald-500" />
+              <CheckCircle2 className="h-6 w-6 text-primary" />
               <div>
                 <p className="font-semibold text-sm text-foreground">
                   Không có yêu cầu nào cần duyệt

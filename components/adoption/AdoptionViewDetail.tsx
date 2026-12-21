@@ -141,7 +141,7 @@ export function AdoptionViewDetail({
                 <div className="space-y-6">
                   <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     <SummaryCard
-                      icon={<PawPrint className="size-4 text-orange-600" />}
+                      icon={<PawPrint className="size-4 text-primary" />}
                       label="Thú cưng"
                       value={adoption.petName || "—"}
                     />
@@ -151,7 +151,7 @@ export function AdoptionViewDetail({
                       value={adoption.applicantName || adoption.applicantUsername || "—"}
                     />
                     <SummaryCard
-                      icon={<Home className="size-4 text-emerald-600" />}
+                      icon={<Home className="size-4 text-primary" />}
                       label="Trung tâm"
                       value={adoption.organizationName || "—"}
                     />

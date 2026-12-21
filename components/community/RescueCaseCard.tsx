@@ -38,7 +38,7 @@ export function RescueCaseCard({
     <div
       className={cn(
         "flex gap-3 rounded-xl border p-3",
-        open ? "border-orange-200 bg-orange-50/60" : "border-border bg-muted/40",
+        open ? "border-primary/20 bg-primary/5" : "border-border bg-muted/40",
         className,
       )}
     >

@@ -69,7 +69,7 @@ function FollowupTimeline({ applicationId, petName }: { applicationId: string; p
             <li
               key={followup.followupId}
               className={`rounded-full border px-3 py-1 text-xs ${
-                answered ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-slate-200 bg-white text-slate-700"
+                answered ? "border-primary/20 bg-primary/5 text-primary" : "border-slate-200 bg-white text-slate-700"
               }`}
               title={answered ? `Đã trả lời ${formatDateTime(followup.respondedAt)}` : `Đến hạn ${formatDate(followup.dueAt)}`}
             >

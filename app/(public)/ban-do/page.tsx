@@ -242,7 +242,7 @@ export default function MapRescuePage() {
           key={caseItem.caseId}
           type="button"
           onClick={() => handleCardRescueClick(caseItem.caseId)}
-          className="w-full rounded-xl border border-gray-200 p-4 text-left transition hover:border-orange-400 hover:bg-orange-50"
+          className="w-full rounded-xl border border-gray-200 p-4 text-left transition hover:border-primary/70 hover:bg-primary/5"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
@@ -304,7 +304,7 @@ export default function MapRescuePage() {
           onClick={() =>
             handleCardOrganizationClick(organization.organizationId)
           }
-          className="w-full rounded-xl border border-gray-200 p-4 text-left transition hover:border-teal-500 hover:bg-teal-50"
+          className="w-full rounded-xl border border-gray-200 p-4 text-left transition hover:border-primary hover:bg-primary/5"
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">

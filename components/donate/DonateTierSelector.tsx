@@ -12,7 +12,7 @@ function toneToBorder(tone: DonateTier["tone"], selected: boolean) {
     case "sky":
       return "border-sky-500";
     case "emerald":
-      return "border-emerald-500";
+      return "border-primary";
     case "orange":
       return "border-primary";
     case "rose":
@@ -30,7 +30,7 @@ function toneToBg(tone: DonateTier["tone"], selected: boolean) {
     case "sky":
       return "bg-sky-50";
     case "emerald":
-      return "bg-emerald-50";
+      return "bg-primary/5";
     case "orange":
       return "bg-accent/10";
     case "rose":
@@ -48,7 +48,7 @@ function toneToText(tone: DonateTier["tone"], selected: boolean) {
     case "sky":
       return "text-sky-700";
     case "emerald":
-      return "text-emerald-700";
+      return "text-primary";
     case "orange":
       return "text-primary";
     case "rose":

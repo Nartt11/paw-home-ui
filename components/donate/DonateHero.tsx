@@ -7,9 +7,9 @@ function toneToTextClass(tone: string | undefined) {
     case "sun":
       return "text-yellow-300";
     case "emerald":
-      return "text-emerald-300";
+      return "text-brand-soft";
     case "orange":
-      return "text-orange-300";
+      return "text-brand-soft";
     case "sky":
       return "text-sky-300";
     default:

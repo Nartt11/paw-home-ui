@@ -76,7 +76,7 @@ function QueueRow({
             </Badge>
             <span className="font-semibold">{speciesLabel({ species: item.species })}</span>
             {item.awaitingHandover ? (
-              <Badge variant="outline" className="border-emerald-200 bg-emerald-50 text-emerald-800">
+              <Badge variant="outline" className="border-primary/20 bg-primary/5 text-primary">
                 Đã cứu, chờ trung tâm nhận
               </Badge>
             ) : null}

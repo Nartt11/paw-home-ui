@@ -254,7 +254,7 @@ export default function AdoptionPage() {
               >
                 {/* Badge */}
                 <div>
-                  <span className="inline-flex items-center gap-2 rounded-full border border-orange-500/30 bg-orange-500/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-orange-400 backdrop-blur-md">
+                  <span className="inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.24em] text-brand-soft backdrop-blur-md">
                     <Sparkles size={14} className="animate-pulse" />
                     Chiến dịch nhận nuôi
                   </span>
@@ -275,7 +275,7 @@ export default function AdoptionPage() {
                   <Button
                     asChild
                     size="lg"
-                    className="rounded-2xl bg-white px-6 text-slate-900 hover:bg-white/90 shadow-lg hover:shadow-orange-500/10"
+                    className="rounded-2xl bg-white px-6 text-slate-900 hover:bg-white/90 shadow-lg hover:shadow-primary/10"
                   >
                     <Link href={heroPrimaryHref}>
                       {currentBanner.bannerId !== "default" ? "Xem chiến dịch" : "Xem danh sách"}
@@ -309,7 +309,7 @@ export default function AdoptionPage() {
                       className={cn(
                         "absolute inset-0 rounded-full transition-all duration-300",
                         index === normalizedIndex
-                          ? "bg-gradient-to-r from-orange-500 to-amber-400"
+                          ? "bg-primary"
                           : "bg-white/30 group-hover:bg-white/60"
                       )}
                     />
@@ -323,10 +323,10 @@ export default function AdoptionPage() {
               <motion.div
                 whileHover={{ y: -6, scale: 1.02 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                className="group relative rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-md shadow-xl transition-all duration-300 hover:border-orange-500/40 hover:bg-white/10"
+                className="group relative rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-md shadow-xl transition-all duration-300 hover:border-primary/40 hover:bg-white/10"
               >
-                <div className="flex items-center gap-3 text-orange-300 transition-colors group-hover:text-orange-400">
-                  <div className="rounded-lg bg-orange-500/10 p-2 group-hover:bg-orange-500/20">
+                <div className="flex items-center gap-3 text-brand-soft transition-colors group-hover:text-brand-soft">
+                  <div className="rounded-lg bg-primary/10 p-2 group-hover:bg-primary/20">
                     <PawPrint size={18} />
                   </div>
                   <span className="text-sm font-semibold tracking-wide text-white">Sẵn sàng nhận nuôi</span>
@@ -339,10 +339,10 @@ export default function AdoptionPage() {
               <motion.div
                 whileHover={{ y: -6, scale: 1.02 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                className="group relative hidden sm:block rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-md shadow-xl transition-all duration-300 hover:border-orange-500/40 hover:bg-white/10"
+                className="group relative hidden sm:block rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-md shadow-xl transition-all duration-300 hover:border-primary/40 hover:bg-white/10"
               >
-                <div className="flex items-center gap-3 text-orange-300 transition-colors group-hover:text-orange-400">
-                  <div className="rounded-lg bg-orange-500/10 p-2 group-hover:bg-orange-500/20">
+                <div className="flex items-center gap-3 text-brand-soft transition-colors group-hover:text-brand-soft">
+                  <div className="rounded-lg bg-primary/10 p-2 group-hover:bg-primary/20">
                     <HeartHandshake size={18} />
                   </div>
                   <span className="text-sm font-semibold tracking-wide text-white">Quy trình minh bạch</span>
@@ -355,10 +355,10 @@ export default function AdoptionPage() {
               <motion.div
                 whileHover={{ y: -6, scale: 1.02 }}
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
-                className="group relative hidden sm:block rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-md shadow-xl transition-all duration-300 hover:border-orange-500/40 hover:bg-white/10"
+                className="group relative hidden sm:block rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-md shadow-xl transition-all duration-300 hover:border-primary/40 hover:bg-white/10"
               >
-                <div className="flex items-center gap-3 text-orange-300 transition-colors group-hover:text-orange-400">
-                  <div className="rounded-lg bg-orange-500/10 p-2 group-hover:bg-orange-500/20">
+                <div className="flex items-center gap-3 text-brand-soft transition-colors group-hover:text-brand-soft">
+                  <div className="rounded-lg bg-primary/10 p-2 group-hover:bg-primary/20">
                     <Search size={18} />
                   </div>
                   <span className="text-sm font-semibold tracking-wide text-white">Tìm nhanh hơn</span>
@@ -373,10 +373,10 @@ export default function AdoptionPage() {
       </section>
 
       <section id="pet-list" className="mx-auto max-w-7xl px-6 py-12 md:py-16">
-        <div className="rounded-[28px] border border-orange-100 bg-white/90 p-6 shadow-[0_20px_80px_rgba(15,23,42,0.06)] backdrop-blur md:p-8">
+        <div className="rounded-[28px] border border-primary/5 bg-white/90 p-6 shadow-[0_20px_80px_rgba(15,23,42,0.06)] backdrop-blur md:p-8">
           <div className="flex flex-col gap-3 md:flex-row md:items-end md:justify-between">
             <div>
-              <p className="text-sm font-semibold text-orange-700">
+              <p className="text-sm font-semibold text-primary">
                 Tìm thú cưng phù hợp
               </p>
               <h2 className="mt-2 text-3xl font-black tracking-tight text-slate-900">
@@ -387,13 +387,13 @@ export default function AdoptionPage() {
                 nhận nuôi.
               </p>
               {organizationId ? (
-                <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-orange-200 bg-orange-50 py-1 pl-3 pr-1 text-sm text-orange-900">
+                <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 py-1 pl-3 pr-1 text-sm text-primary">
                   <span>
                     Các bé của <strong>{organizationName ?? "một trung tâm"}</strong>
                   </span>
                   <button
                     type="button"
-                    className="rounded-full px-2 py-0.5 text-orange-800 hover:bg-orange-100 focus-visible:outline-2 focus-visible:outline-orange-600"
+                    className="rounded-full px-2 py-0.5 text-primary hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-primary"
                     onClick={() => setParams({ page: 1, organizationId: undefined, orgName: undefined })}
                   >
                     Xem tất cả
@@ -401,7 +401,7 @@ export default function AdoptionPage() {
                 </div>
               ) : null}
             </div>
-            <div className="rounded-2xl bg-orange-50 px-4 py-3 text-sm text-orange-700">
+            <div className="rounded-2xl bg-primary/5 px-4 py-3 text-sm text-primary">
               Hiện có{" "}
               <span className="font-bold">
                 {availablePetsQuery.data?.totalElements ?? 0}

@@ -24,9 +24,9 @@ function toneToTextClass(tone: string | undefined) {
     case "sun":
       return "text-yellow-300";
     case "emerald":
-      return "text-emerald-300";
+      return "text-brand-soft";
     case "orange":
-      return "text-orange-300";
+      return "text-brand-soft";
     case "sky":
       return "text-sky-300";
     case "rose":
@@ -39,9 +39,9 @@ function toneToTextClass(tone: string | undefined) {
 function toneToRingBg(tone: string | undefined) {
   switch (tone) {
     case "emerald":
-      return "bg-emerald-500/15 ring-emerald-400";
+      return "bg-primary/15 ring-primary/70";
     case "orange":
-      return "bg-orange-500/15 ring-orange-400";
+      return "bg-primary/15 ring-primary/70";
     case "sky":
       return "bg-sky-500/15 ring-sky-400";
     case "rose":
@@ -54,9 +54,9 @@ function toneToRingBg(tone: string | undefined) {
 function toneToDot(tone: string | undefined) {
   switch (tone) {
     case "orange":
-      return "bg-orange-500";
+      return "bg-primary";
     case "emerald":
-      return "bg-emerald-500";
+      return "bg-primary";
     case "sky":
       return "bg-sky-500";
     case "slate":
@@ -77,8 +77,8 @@ function HeroSection() {
       overlayClassName="bg-linear-to-br from-slate-950/90 via-slate-900/75 to-slate-800/60"
       containerClassName="max-w-6xl py-16 md:py-20"
       badge={
-        <Badge className="gap-2 rounded-full bg-orange-500/15 px-4 py-1.5 text-orange-300 hover:bg-orange-500/15">
-          <Heart className="h-3.5 w-3.5 text-orange-400" />
+        <Badge className="gap-2 rounded-full bg-primary/15 px-4 py-1.5 text-brand-soft hover:bg-primary/15">
+          <Heart className="h-3.5 w-3.5 text-brand-soft" />
           <span className="text-xs font-bold tracking-wide">{DATA.hero.badge}</span>
         </Badge>
       }
@@ -210,7 +210,7 @@ function TimelineTab() {
       </h2>
 
       <div className="relative mt-10 pl-10">
-        <div className="absolute left-4 top-0 h-full w-0.5 bg-linear-to-b from-orange-500 via-emerald-500 to-rose-500" />
+        <div className="absolute left-4 top-0 h-full w-0.5 bg-linear-to-b from-primary to-brand-soft" />
 
         <div className="space-y-8">
           {DATA.timeline.events.map((event) => (
