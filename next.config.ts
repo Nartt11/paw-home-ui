@@ -13,6 +13,13 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // The backend emails `<base>?token=` with English default paths; Next passes the query through.
+  async redirects() {
+    return [
+      { source: "/reset-password", destination: "/dat-lai-mat-khau", permanent: false },
+      { source: "/followup", destination: "/hoi-tham", permanent: false },
+    ];
+  },
 };
 
 export default nextConfig;

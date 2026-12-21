@@ -164,6 +164,12 @@ export function AiSettings() {
                     Đang tải...
                   </TableCell>
                 </TableRow>
+              ) : metricsQuery.isError ? (
+                <TableRow>
+                  <TableCell colSpan={9} className="text-center text-destructive">
+                    Không tải được số liệu độ chính xác.
+                  </TableCell>
+                </TableRow>
               ) : (metricsQuery.data ?? []).length === 0 ? (
                 <TableRow>
                   <TableCell colSpan={9} className="text-center text-muted-foreground">

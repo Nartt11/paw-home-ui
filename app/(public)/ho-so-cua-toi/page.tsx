@@ -22,6 +22,7 @@ import {
   MapPin,
 } from "lucide-react";
 
+import RequireAuth from "@/components/auth/RequireAuth";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { ProfileForm } from "@/components/user/ProfileForm";
 import { ReputationCard } from "@/components/user/ReputationCard";
@@ -37,9 +38,11 @@ const PROFILE_TABS = ["profile", "adopter-profile", "adoptions", "centers"];
 
 export default function MyProfilePage() {
   return (
-    <React.Suspense fallback={null}>
-      <MyProfileContent />
-    </React.Suspense>
+    <RequireAuth>
+      <React.Suspense fallback={null}>
+        <MyProfileContent />
+      </React.Suspense>
+    </RequireAuth>
   );
 }
 

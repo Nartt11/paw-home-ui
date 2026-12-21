@@ -4,7 +4,7 @@ import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { HandHeart, MapPin, Megaphone, PawPrint } from "lucide-react";
+import { CircleAlert, HandHeart, MapPin, Megaphone, PawPrint } from "lucide-react";
 
 import RequireAuth from "@/components/auth/RequireAuth";
 import { RescueCaseViewDetail } from "@/components/rescue-case/RescueCaseViewDetail";
@@ -62,6 +62,13 @@ function MyCases() {
         <TabsContent value="helping" className="mt-4 space-y-3">
           {claimsQuery.isPending ? (
             <div className="h-24 animate-pulse rounded-xl bg-muted" />
+          ) : claimsQuery.isError ? (
+            <EmptyState
+              icon={<CircleAlert className="h-8 w-8" aria-hidden />}
+              title="Không tải được ca bạn đang giúp"
+              text="Kiểm tra kết nối rồi thử lại."
+              action={<Button variant="outline" onClick={() => claimsQuery.refetch()}>Thử lại</Button>}
+            />
           ) : claims.length === 0 ? (
             <EmptyState
               icon={<HandHeart className="h-8 w-8" aria-hidden />}
@@ -97,6 +104,13 @@ function MyCases() {
         <TabsContent value="reported" className="mt-4 space-y-3">
           {reportedQuery.isPending ? (
             <div className="h-24 animate-pulse rounded-xl bg-muted" />
+          ) : reportedQuery.isError ? (
+            <EmptyState
+              icon={<CircleAlert className="h-8 w-8" aria-hidden />}
+              title="Không tải được ca bạn đã báo"
+              text="Kiểm tra kết nối rồi thử lại."
+              action={<Button variant="outline" onClick={() => reportedQuery.refetch()}>Thử lại</Button>}
+            />
           ) : reported.length === 0 ? (
             <EmptyState
               icon={<Megaphone className="h-8 w-8" aria-hidden />}

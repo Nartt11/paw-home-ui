@@ -10,36 +10,32 @@ import VolunteerSection from "@/components/HomePage/VolunteerSection";
 import { useActiveBanners } from "@/hooks/use-banner";
 import { pickBannerForTargetPage, PUBLIC_BANNER_TARGETS } from "@/lib/banner";
 import type { PublicPageData } from "@/types/public-page.type";
-import { useOrganizationMapMarkers } from "@/hooks/use-organization";
-import { usePets } from "@/hooks/use-pet";
-import { useRescueCaseSearch } from "@/hooks/use-rescue-case";
+import { usePublicStats } from "@/hooks/use-public-stats";
 
 import landingData from "./data.json" assert { type: "json" };
 
 const DATA = landingData as PublicPageData;
 
-const VIETNAM_BOUNDS = { minLat: 8.5, maxLat: 23.5, minLng: 102.1, maxLng: 109.5 };
-
-// Public endpoints only: the admin dashboard figures need ROLE_ADMIN.
-// pageSize 1 because only totalElements is read.
+// Public figures only (the admin dashboard needs ROLE_ADMIN). There is no public count of adopted
+// pets: GET /pets drops status=ADOPTED for guests (it counted every pet), so show pets waiting instead.
 function useLiveStats() {
-  const rescued = useRescueCaseSearch({ status: ["RESCUED", "CLOSED"], page: 0, pageSize: 1 });
-  const adopted = usePets({ status: ["ADOPTED"], page: 0, pageSize: 1 });
-  const centres = useOrganizationMapMarkers(VIETNAM_BOUNDS);
+  const query = usePublicStats();
+  const live = query.data;
 
-  return useMemo(() => {
-    // Only figures with a public source; nothing typed in by hand.
-    return [
-      { label: "Ca cứu hộ đã xong", value: rescued.data?.totalElements },
-      { label: "Bé đã có nhà", value: adopted.data?.totalElements },
-      { label: "Trạm cứu hộ đang hoạt động", value: centres.data?.length },
-    ];
-  }, [rescued.data, adopted.data, centres.data]);
+  const stats = useMemo(
+    () => [
+      { label: "Ca đã cứu", value: live?.casesRescued },
+      { label: "Bé đang chờ nhà", value: live?.petsWaiting },
+      { label: "Trạm cứu hộ đang hoạt động", value: live?.activeCentres },
+    ],
+    [live],
+  );
+  return { stats, isError: query.isError };
 }
 
 export default function LandingPage() {
   const [searchQuery, setSearchQuery] = useState("");
-  const stats = useLiveStats();
+  const { stats, isError: statsError } = useLiveStats();
   const activeBannersQuery = useActiveBanners(PUBLIC_BANNER_TARGETS.HOME);
   const banners = useMemo(() => activeBannersQuery.data ?? [], [activeBannersQuery.data]);
 
@@ -55,7 +51,7 @@ export default function LandingPage() {
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
       />
-      <StatsSection stats={stats} />
+      <StatsSection stats={stats} isError={statsError} />
       <HowItWorksSection steps={DATA.howItWorksSteps} />
       <RescueMapSection stats={DATA.rescueMapStats} />
       <VolunteerSection banner={volunteerBanner} />

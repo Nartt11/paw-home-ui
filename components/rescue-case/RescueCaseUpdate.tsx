@@ -4,6 +4,7 @@ import * as React from "react";
 import dynamic from "next/dynamic";
 
 import { useUpdateRescueCase } from "@/hooks/use-rescue-case";
+import { useResolveLocation } from "@/hooks/use-location";
 import type { RescueCasePayload, RescueCase } from "@/types/rescue-case.type";
 
 import { Button } from "@/components/ui/button";
@@ -79,6 +80,7 @@ export function RescueCaseUpdate({
   rescueCase,
 }: RescueCaseUpdateProps) {
   const updateRescueCaseMutation = useUpdateRescueCase();
+  const resolveLocation = useResolveLocation();
   const [values, setValues] = React.useState<RescueCaseUpdateValues>(() =>
     mapRescueCaseToValues(rescueCase),
   );
@@ -197,24 +199,15 @@ export function RescueCaseUpdate({
                     }));
                     
                     try {
-                      const res = await fetch(
-                        `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json&accept-language=vi`
-                      );
-                      const data = await res.json();
-                      if (data && data.address) {
-                        const addr = data.address;
-                        const ward = addr.suburb || addr.quarter || addr.town || addr.village || addr.ward || "";
-                        const province = addr.city || addr.state || addr.province || "";
-                        
-                        setValues((prev) => ({
-                          ...prev,
-                          latitude,
-                          longitude,
-                          wardName: ward,
-                          provinceName: province,
-                          locationText: data.display_name || prev.locationText,
-                        }));
-                      }
+                      const location = await resolveLocation(latitude, longitude);
+                      setValues((prev) => ({
+                        ...prev,
+                        latitude,
+                        longitude,
+                        wardName: location.wardName,
+                        provinceName: location.provinceName,
+                        locationText: location.displayName || prev.locationText,
+                      }));
                     } catch (err) {
                       console.error("Reverse geocoding failed", err);
                     }

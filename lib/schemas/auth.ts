@@ -48,13 +48,13 @@ export type ForgotPasswordSchema = z.infer<typeof forgotPasswordSchema>;
 
 export const resetPasswordSchema = z
   .object({
-    new_password: z
+    newPassword: z
       .string()
       .min(8, "Mật khẩu phải có ít nhất 8 ký tự")
       .max(100, "Mật khẩu không được quá 100 ký tự"),
     confirmPassword: z.string().min(8, "Vui lòng nhập lại mật khẩu"),
   })
-  .refine((data) => data.new_password === data.confirmPassword, {
+  .refine((data) => data.newPassword === data.confirmPassword, {
     path: ["confirmPassword"],
     message: "Mật khẩu xác nhận không khớp",
   });
