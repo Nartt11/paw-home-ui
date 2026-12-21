@@ -100,6 +100,11 @@ const adoptionService = {
       { params },
     );
   },
+
+  // POST /api/v1/adoptions/{id}/reclaim - take an adopted pet back (reason 10-2000 chars, proof photo)
+  async reclaim(id: string, body: { reason: string; proofId: string }): Promise<ReclaimLog> {
+    return await http.post<ReclaimLog>(apiEndpoints.adoptions.reclaim(id), body);
+  },
 };
 
 export default adoptionService;

@@ -6,6 +6,7 @@ import {
   AdoptionRejectPayload,
 } from "@/types/adoption.type";
 import adoptionService from "@/services/adoption";
+import { petKeys } from "@/hooks/use-pet";
 
 export const adoptionKeys = {
   all: ["adoptions"] as const,
@@ -158,5 +159,18 @@ export function useReclaimLogs(
     queryKey: [...adoptionKeys.all, "reclaims", params],
     queryFn: () => adoptionService.getReclaimLogs(params),
     enabled,
+  });
+}
+
+export function useReclaimPet(applicationId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (body: { reason: string; proofId: string }) =>
+      adoptionService.reclaim(applicationId, body),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: adoptionKeys.all });
+      queryClient.invalidateQueries({ queryKey: petKeys.all });
+    },
   });
 }
