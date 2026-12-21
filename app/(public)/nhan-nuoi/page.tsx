@@ -212,7 +212,7 @@ export default function AdoptionPage() {
   };
 
   return (
-    <div className="bg-[linear-gradient(180deg,#fff7ed_0%,#ffffff_16%,#fffaf5_100%)]">
+    <div className="bg-background">
       <section className="relative flex w-full items-center justify-center overflow-hidden min-h-[480px] bg-slate-950">
         {/* Background Image Carousel with Ken Burns zoom & Cross-fade */}
         <div className="absolute inset-0 z-0">

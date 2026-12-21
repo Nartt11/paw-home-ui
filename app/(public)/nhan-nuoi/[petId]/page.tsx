@@ -236,7 +236,7 @@ export default function AdoptionPetDetailPage() {
   const isAdoptable = isAdoptableStatus(pet.status);
 
   return (
-    <div className="bg-[linear-gradient(180deg,#fffaf5_0%,#ffffff_22%,#f8fafc_100%)]">
+    <div className="bg-background">
       <div className="mx-auto max-w-7xl px-6 py-10 md:py-14">
         <Button
           variant="outline"
@@ -464,7 +464,7 @@ export default function AdoptionPetDetailPage() {
           {/* Sidebar Area */}
           <div className="space-y-6">
             {/* Adoption Action Card */}
-            <Card className="rounded-[28px] border-0 bg-[linear-gradient(180deg,#082f49_0%,#0f172a_100%)] text-white shadow-[0_28px_90px_rgba(8,47,73,0.28)] overflow-hidden">
+            <Card className="rounded-[28px] border-0 bg-foreground text-white shadow-[0_28px_90px_rgba(33,33,33,0.28)] overflow-hidden">
               <CardContent className="p-7">
                 <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.2em] text-white/75">
                   <Heart className="h-3.5 w-3.5 fill-current text-rose-400" />
