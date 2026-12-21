@@ -21,7 +21,7 @@ export interface ForgotPasswordPayload {
 
 export interface ResetPasswordPayload {
   token: string;
-  new_password: string;
+  newPassword: string;
 }
 
 export interface ResendVerificationPayload {
