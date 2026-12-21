@@ -33,6 +33,7 @@ import { organizationStatusLabel, organizationTypeLabel } from "@/lib/organizati
 import { speciesLabel } from "@/lib/pet-display";
 import { RESCUE_CASE_TYPE_LABEL, rescuePriorityLabel, rescueStatusLabel } from "@/lib/rescue-case-display";
 import { formatDate } from "@/lib/datetime";
+import { apiErrorMessage } from "@/lib/api-error";
 
 import type { MapBounds } from "@/components/map-rescue/MapRescue";
 
@@ -272,7 +273,7 @@ export default function RescueCaseManagementPage() {
     organizationBoundingBoxQuery.isPending;
 
   const renderRescueList = React.useCallback(
-    (items: RescueCaseSummary[], emptyMessage: string) => {
+    (items: RescueCaseSummary[], emptyMessage: string, failed: boolean) => {
       if (isLoadingMap) {
         return [...Array(4)].map((_, index) => (
           <div
@@ -280,6 +281,14 @@ export default function RescueCaseManagementPage() {
             className="h-24 animate-pulse rounded-xl bg-muted"
           />
         ));
+      }
+
+      if (failed) {
+        return (
+          <div className="rounded-xl border border-dashed p-6 text-center text-sm text-destructive">
+            Không tải được danh sách. Bạn tải lại trang nhé.
+          </div>
+        );
       }
 
       if (items.length === 0) {
@@ -336,7 +345,7 @@ export default function RescueCaseManagementPage() {
 
 
   const renderOrganizationList = React.useCallback(
-    (items: OrganizationSummary[]) => {
+    (items: OrganizationSummary[], failed: boolean) => {
       if (isLoadingMap) {
         return [...Array(4)].map((_, index) => (
           <div
@@ -344,6 +353,14 @@ export default function RescueCaseManagementPage() {
             className="h-24 animate-pulse rounded-xl bg-muted"
           />
         ));
+      }
+
+      if (failed) {
+        return (
+          <div className="rounded-xl border border-dashed p-6 text-center text-sm text-destructive">
+            Không tải được danh sách. Bạn tải lại trang nhé.
+          </div>
+        );
       }
 
       if (items.length === 0) {
@@ -457,6 +474,10 @@ export default function RescueCaseManagementPage() {
                 />
               ))}
             </div>
+          ) : completionsQuery.isError ? (
+            <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+              {apiErrorMessage(completionsQuery.error)}
+            </p>
           ) : !completionsQuery.data?.content ||
             completionsQuery.data.content.length === 0 ? (
             <div className="rounded-xl border border-dashed bg-muted/10 p-6 flex flex-col items-center justify-center text-center gap-1.5 text-muted-foreground">
@@ -566,6 +587,7 @@ export default function RescueCaseManagementPage() {
                       {renderRescueList(
                         rescueCasesInView,
                         "Chưa có ca cứu trợ trong vùng hiển thị.",
+                        rescueBoundingBoxQuery.isError || rescueMarkersQuery.isError,
                       )}
                     </div>
                   </section>
@@ -580,7 +602,10 @@ export default function RescueCaseManagementPage() {
                       </span>
                     </div>
                     <div className="space-y-3">
-                      {renderOrganizationList(organizationsInView)}
+                      {renderOrganizationList(
+                        organizationsInView,
+                        organizationBoundingBoxQuery.isError || organizationMarkersQuery.isError,
+                      )}
                     </div>
                   </section>
                 </div>
@@ -594,6 +619,7 @@ export default function RescueCaseManagementPage() {
                   {renderRescueList(
                     allRescueCases,
                     "Chưa có ca cứu trợ nào cần hỗ trợ.",
+                    rescueCasesListQuery.isError,
                   )}
                 </div>
               </TabsContent>
@@ -603,7 +629,7 @@ export default function RescueCaseManagementPage() {
                 className="min-h-0 overflow-y-auto p-4"
               >
                 <div className="space-y-3">
-                  {renderOrganizationList(organizations)}
+                  {renderOrganizationList(organizations, organizationBoundingBoxQuery.isError)}
                 </div>
               </TabsContent>
             </Tabs>
