@@ -44,7 +44,7 @@ Quy tắc (shade → class):
 
 | Loại | 50 | 100 | 200 | 300 | 400 | ≥500 |
 |---|---|---|---|---|---|---|
-| `bg/border/ring/shadow/from/via/to/outline/divide` | `primary/10` | `primary/15` | `primary/25` | `primary/40` | `primary/70` | `primary` (`hover:` + ≥600 → `primary/90`) |
+| `bg/border/ring/shadow/from/via/to/outline/divide` | `primary/5` | `primary/5` | `primary/20` | `primary/40` | `primary/70` | `primary` (`hover:` + ≥600 → `primary/90`) |
 | `text/fill/stroke/decoration` | `brand-soft` | ← | ← | ← | ← | `primary` |
 
 Alpha có sẵn: shade ≥500 giữ alpha; shade ≤400 nhân alpha vào, làm tròn bội 5, tối thiểu 5.
