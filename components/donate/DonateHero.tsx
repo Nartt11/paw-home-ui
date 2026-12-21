@@ -6,10 +6,7 @@ function toneToTextClass(tone: string | undefined) {
   switch (tone) {
     case "sun":
       return "text-yellow-300";
-    case "emerald":
-      return "text-brand-soft";
-    case "orange":
-      return "text-brand-soft";
+    // "emerald" and "orange" fall through to white: a green number on the green hero is unreadable.
     case "sky":
       return "text-sky-300";
     default:

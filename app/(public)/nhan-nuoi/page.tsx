@@ -325,7 +325,7 @@ export default function AdoptionPage() {
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
                 className="group relative rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-md shadow-xl transition-all duration-300 hover:border-primary/40 hover:bg-white/10"
               >
-                <div className="flex items-center gap-3 text-brand-soft transition-colors group-hover:text-brand-soft">
+                <div className="flex items-center gap-3 text-brand-soft">
                   <div className="rounded-lg bg-primary/10 p-2 group-hover:bg-primary/20">
                     <PawPrint size={18} />
                   </div>
@@ -341,7 +341,7 @@ export default function AdoptionPage() {
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
                 className="group relative hidden sm:block rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-md shadow-xl transition-all duration-300 hover:border-primary/40 hover:bg-white/10"
               >
-                <div className="flex items-center gap-3 text-brand-soft transition-colors group-hover:text-brand-soft">
+                <div className="flex items-center gap-3 text-brand-soft">
                   <div className="rounded-lg bg-primary/10 p-2 group-hover:bg-primary/20">
                     <HeartHandshake size={18} />
                   </div>
@@ -357,7 +357,7 @@ export default function AdoptionPage() {
                 transition={{ type: "spring", stiffness: 300, damping: 20 }}
                 className="group relative hidden sm:block rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur-md shadow-xl transition-all duration-300 hover:border-primary/40 hover:bg-white/10"
               >
-                <div className="flex items-center gap-3 text-brand-soft transition-colors group-hover:text-brand-soft">
+                <div className="flex items-center gap-3 text-brand-soft">
                   <div className="rounded-lg bg-primary/10 p-2 group-hover:bg-primary/20">
                     <Search size={18} />
                   </div>
