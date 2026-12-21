@@ -15,6 +15,8 @@ import userService from "@/services/user/user";
 import type { Auth } from "@/types/auth.type";
 import type { User } from "@/types/user.type";
 import { APP_ROUTES } from "@/constants/routes";
+import { DASHBOARD_ACCESS } from "@/constants/roles";
+import { canAccessByRoles } from "@/lib/permission";
 
 /** The backend answers login in English; say the same thing in Vietnamese. */
 function translateAuthMessage(message: string): string | undefined {
@@ -45,29 +47,20 @@ export function getAuthErrorMessage(error: unknown, fallback: string) {
   return fallback;
 }
 
-export function getPostLoginRedirectPath(auth: Auth) : string {
-  
-  const normalizedRoles = auth.user.roles.map((role) => role.toUpperCase());
-  const hasDashboardAccess = normalizedRoles.some((role) =>
-    ["ADMIN", "STAFF", "OWNER", "VET", "SHELTER", "CENTER"].includes(role),
-  );  
+// Same rule as app/(admin)/layout.tsx, so nobody is sent to a dashboard that turns them away.
+export function getPostAuthRedirectPath(user: Pick<User, "roles"> & { organizationRole?: string | null }) {
+  const hasDashboardAccess = canAccessByRoles({
+    userSystemRoles: user.roles,
+    userOrganizationRole: user.organizationRole,
+    ...DASHBOARD_ACCESS,
+  });
 
   return hasDashboardAccess ? APP_ROUTES.DASHBOARD : APP_ROUTES.HOME;
 }
 
-export function getPostAuthRedirectPath(user: Pick<User, "roles" | "organizationRole">) {
-  const normalizedRoles = [
-    ...user.roles,
-    user.organizationRole,
-  ]
-    .filter((role): role is string => Boolean(role))
-    .map((role) => role.toUpperCase());
-
-  const hasDashboardAccess = normalizedRoles.some((role) =>
-    ["ADMIN", "STAFF", "OWNER", "VET", "SHELTER", "CENTER"].includes(role),
-  );
-
-  return hasDashboardAccess ? APP_ROUTES.DASHBOARD : APP_ROUTES.HOME;
+/** Fallback when /users/me failed: the login answer has no organization role. */
+export function getPostLoginRedirectPath(auth: Auth): string {
+  return getPostAuthRedirectPath(auth.user);
 }
 
 async function hydrateCurrentUser(queryClient: ReturnType<typeof useQueryClient>) {
