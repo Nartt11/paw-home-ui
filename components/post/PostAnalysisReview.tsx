@@ -194,7 +194,7 @@ export function PostAnalysisReview({ postId }: { postId: string }) {
             </Button>
           </>
         ) : null}
-        {status === "FAILED" || status === "REJECTED" ? (
+        {status === "FAILED" ? (
           <Button
             size="sm"
             variant="outline"

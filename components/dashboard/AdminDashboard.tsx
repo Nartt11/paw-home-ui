@@ -38,7 +38,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { SYSTEM_ROLES } from "@/constants/roles";
+import { ORGANIZATION_ROLES, SYSTEM_ROLES } from "@/constants/roles";
 import { APP_ROUTES } from "@/constants/routes";
 import {
   useDashboardAdoptionTrend,
@@ -261,11 +261,16 @@ export function AdminDashboard() {
         title: "Thú cưng của trung tâm",
         description: "Thêm hồ sơ, cập nhật sức khỏe và trạng thái.",
       },
-      {
-        href: APP_ROUTES.ORGANIZATION_MEMBER_MANAGEMENT,
-        title: "Thành viên",
-        description: "Mời nhân viên và phân vai trò.",
-      },
+      // The members page is for OWNER and STAFF only (organization/members/page.tsx).
+      ...(currentUser?.organizationRole === ORGANIZATION_ROLES.MEMBER
+        ? []
+        : [
+            {
+              href: APP_ROUTES.ORGANIZATION_MEMBER_MANAGEMENT,
+              title: "Thành viên",
+              description: "Mời nhân viên và phân vai trò.",
+            },
+          ]),
     ];
 
     return (
