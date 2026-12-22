@@ -10,7 +10,7 @@ const marketingCardVariants = cva("rounded-3xl border shadow-sm", {
       default: "bg-white ring-1 ring-slate-200",
       soft: "border-transparent bg-slate-50 shadow-none ring-0",
       dark: "border-transparent bg-linear-to-br from-slate-900 to-slate-800 text-white ring-0",
-      tinted: "border-amber-300/80 bg-linear-to-br from-[#FFF4EC] to-[#FFFCE0]",
+      tinted: "border-primary/20 bg-primary/5",
     },
   },
   defaultVariants: {

@@ -61,12 +61,12 @@ export default function HeroSection({
       className="bg-slate-950"
       minHeightClassName="min-h-[75dvh]"
       imageClassName="object-[50%_30%]"
-      overlayClassName="bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.1),transparent_55%),linear-gradient(135deg,rgba(2,23,31,0.88)_0%,rgba(3,53,79,0.78)_50%,rgba(2,23,31,0.7)_100%)]"
+      overlayClassName="bg-[radial-gradient(circle_at_top,rgba(255,255,255,0.1),transparent_55%),linear-gradient(135deg,rgba(18,18,18,0.88)_0%,rgba(30,30,30,0.8)_50%,rgba(18,18,18,0.7)_100%)]"
       containerClassName="max-w-7xl pb-20"
       contentClassName="max-w-7xl"
       badge={
-        <div className="inline-flex items-center gap-2 rounded-full border border-orange-400/50 bg-orange-400/15 px-4 py-1.5 text-[12px] font-semibold text-orange-300">
-          <span className="inline-flex h-2 w-2 animate-pulse rounded-full bg-orange-400" />
+        <div className="inline-flex items-center gap-2 rounded-full border border-primary/35 bg-primary/10 px-4 py-1.5 text-[12px] font-semibold text-brand-soft">
+          <span className="inline-flex h-2 w-2 animate-pulse rounded-full bg-primary/70" />
           {hero.emergencyCases} ca cứu hộ khẩn cấp đang cần hỗ trợ hôm nay
         </div>
       }
@@ -79,7 +79,7 @@ export default function HeroSection({
           <h1 className="text-balance text-4xl font-black leading-tight text-white sm:text-5xl md:text-6xl lg:text-7xl">
             Mỗi chú thú cưng
             <br />
-            <span className="bg-linear-to-r from-[#FF9132] to-[#F7DB47] bg-clip-text text-transparent">
+            <span className="text-brand-soft">
               {hero.titleHighlight}
             </span>
           </h1>

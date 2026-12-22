@@ -53,7 +53,7 @@ function formatDateTimeVi(value?: string) {
 
 function activeToBadge(active?: boolean) {
   return active ? (
-    <Badge className="bg-emerald-50 text-emerald-700 hover:bg-emerald-50">
+    <Badge className="bg-primary/5 text-primary hover:bg-primary/5">
       Đang bật
     </Badge>
   ) : (

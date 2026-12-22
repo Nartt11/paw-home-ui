@@ -90,7 +90,7 @@ export function CaseMatchesPanel({
                   <span className="font-semibold">Ca {m.otherCase.caseCode}</span>
                   <Badge variant="outline">{RESCUE_CASE_TYPE_LABEL[m.otherCase.caseType]}</Badge>
                   <Badge className="bg-primary/10 text-primary">Giống {m.score}/100</Badge>
-                  {m.status === "CONFIRMED" ? <Badge className="bg-emerald-50 text-emerald-700">Đã xác nhận</Badge> : null}
+                  {m.status === "CONFIRMED" ? <Badge className="bg-primary/5 text-primary">Đã xác nhận</Badge> : null}
                 </div>
                 <p className="flex items-center gap-1 text-xs text-muted-foreground">
                   <MapPin className="h-3 w-3" aria-hidden /> cách {distance(m.distanceMeters)}

@@ -170,7 +170,7 @@ export function PostDetailSheet({ open, post, loading, onOpenChange, onEdit, onD
                     <Badge
                       className={cn(
                         "border-transparent font-normal",
-                        post.rescueCase.open ? "bg-amber-100 text-amber-900" : "bg-emerald-100 text-emerald-800",
+                        post.rescueCase.open ? "bg-amber-100 text-amber-900" : "bg-primary/5 text-primary",
                       )}
                     >
                       {post.rescueCase.open ? "Đang cần giúp" : "Đã xử lý"}

@@ -85,7 +85,7 @@ function CaseRows({
             <button
               type="button"
               onClick={() => onPick(rescueCase)}
-              className="flex w-full items-center gap-3 rounded-lg border bg-background p-2 text-left transition hover:border-orange-300 hover:bg-orange-50/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="flex w-full items-center gap-3 rounded-lg border bg-background p-2 text-left transition hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <div className="relative size-12 shrink-0 overflow-hidden rounded-md bg-muted">
                 {rescueCase.imageUrl ? (

@@ -29,7 +29,7 @@ type Viewer = "adopter" | "organization";
 /** Where one check-in stands, in words and an icon. */
 function stateOf(followup: Followup, viewer: Viewer) {
   if (followup.respondedAt) {
-    return { icon: CheckCircle2, tone: "text-emerald-700", text: `Đã trả lời ${formatDate(followup.respondedAt)}` };
+    return { icon: CheckCircle2, tone: "text-primary", text: `Đã trả lời ${formatDate(followup.respondedAt)}` };
   }
   switch (followup.status) {
     case "SENT":

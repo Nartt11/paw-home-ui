@@ -25,7 +25,7 @@ export default function CommunityPostPage() {
   const isAuthor = !!me && me.userId === postQuery.data?.authorId;
 
   return (
-    <div className="bg-[linear-gradient(180deg,#fff7ed_0%,#ffffff_16%,#fffaf5_100%)]">
+    <div className="bg-background">
       <div className="container mx-auto max-w-2xl px-4 py-8 sm:py-10">
         <Button asChild variant="ghost" size="sm" className="mb-4">
           <Link href={APP_ROUTES.COMMUNITY}>

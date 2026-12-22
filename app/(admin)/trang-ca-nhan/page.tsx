@@ -84,7 +84,7 @@ export default function ProfilePage() {
                     <dt className="text-muted-foreground">Email</dt>
                     <dd className="mt-1 flex items-center gap-1.5">
                       {user.emailVerified ? (
-                        <><CheckCircle2Icon className="size-4 text-emerald-700" aria-hidden /> Đã xác minh</>
+                        <><CheckCircle2Icon className="size-4 text-primary" aria-hidden /> Đã xác minh</>
                       ) : (
                         <><MailWarningIcon className="size-4 text-amber-700" aria-hidden /> Chưa xác minh</>
                       )}

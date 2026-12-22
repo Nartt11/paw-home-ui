@@ -26,7 +26,7 @@ export default function VolunteerSection({ banner }: VolunteerSectionProps) {
       containerClassName="max-w-7xl"
       contentClassName="max-w-none text-center"
       badge={
-        <div className="inline-flex items-center gap-2 rounded-full border border-emerald-300/50 bg-emerald-400/15 px-4 py-1.5 text-[11px] font-bold text-emerald-300">
+        <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-4 py-1.5 text-[11px] font-bold text-brand-soft">
           <Users size={13} />
           180+ tình nguyện viên
         </div>

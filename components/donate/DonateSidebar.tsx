@@ -8,7 +8,7 @@ function toneToProgress(tone: DonateImpactBar["tone"]) {
     case "orange":
       return "bg-primary";
     case "emerald":
-      return "bg-emerald-500";
+      return "bg-primary";
     case "sky":
       return "bg-sky-500";
     case "sun":

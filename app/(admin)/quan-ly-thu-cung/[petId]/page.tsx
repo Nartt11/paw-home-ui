@@ -520,7 +520,7 @@ export default function PetDetailPage() {
 
                   <div className="flex flex-wrap gap-2">
                     {pet.vaccinated && (
-                      <Badge className="rounded-full bg-emerald-50 px-4 py-1.5 font-bold text-emerald-700 hover:bg-emerald-50">
+                      <Badge className="rounded-full bg-primary/5 px-4 py-1.5 font-bold text-primary hover:bg-primary/5">
                         Đã tiêm vaccine
                       </Badge>
                     )}
@@ -583,7 +583,7 @@ export default function PetDetailPage() {
                   isBadge
                   badgeClassName={
                     pet.vaccinated
-                      ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-50"
+                      ? "bg-primary/5 text-primary hover:bg-primary/5"
                       : "bg-muted text-muted-foreground hover:bg-muted"
                   }
                 />

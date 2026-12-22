@@ -93,7 +93,7 @@ export function PostAnalysisReview({ postId }: { postId: string }) {
       <div className="flex flex-wrap items-center gap-2">
         <Sparkles className="size-4 text-primary" aria-hidden />
         <span className="font-semibold">AI đọc bài của bạn</span>
-        {status === "CONFIRMED" ? <Badge className="bg-emerald-50 text-emerald-700">Bạn đã xác nhận</Badge> : null}
+        {status === "CONFIRMED" ? <Badge className="bg-primary/5 text-primary">Bạn đã xác nhận</Badge> : null}
         {status === "REJECTED" ? <Badge variant="outline">Bạn đã bỏ qua</Badge> : null}
         {status === "PENDING" || status === "ANALYZING" ? <Badge variant="outline">Đang đọc...</Badge> : null}
         {status === "FAILED" ? <Badge variant="destructive">Chưa đọc được</Badge> : null}
@@ -194,7 +194,7 @@ export function PostAnalysisReview({ postId }: { postId: string }) {
             </Button>
           </>
         ) : null}
-        {status === "FAILED" || status === "REJECTED" ? (
+        {status === "FAILED" ? (
           <Button
             size="sm"
             variant="outline"

@@ -21,8 +21,8 @@ export default function FeaturedPetsSection({
       <div className="mx-auto max-w-7xl">
         <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-[#FFF4EC] px-3 py-1 text-[11px] font-bold text-[#FF9132]">
-              <Heart size={13} className="text-[#FF9132]" />
+            <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-primary/5 px-3 py-1 text-[11px] font-bold text-primary">
+              <Heart size={13} className="text-primary" />
               ĐANG CHỜ MÁI ẤM MỚI
             </div>
             <h2 className="text-balance text-[26px] font-black text-slate-900 md:text-[34px]">
@@ -34,7 +34,7 @@ export default function FeaturedPetsSection({
           </div>
           <Link
             href="/pets"
-            className="inline-flex items-center gap-1 rounded-xl border-2 border-[#03354F] px-5 py-2 text-[13px] font-bold text-[#03354F]"
+            className="inline-flex items-center gap-1 rounded-xl border-2 border-primary px-5 py-2 text-[13px] font-bold text-primary"
           >
             Xem tất cả
             <ArrowRight size={16} />

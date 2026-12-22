@@ -5,7 +5,7 @@ import { Separator } from "@/components/ui/separator";
 import type { MatchCertainty, MatchLevel, MatchResult } from "@/types/adoption.type";
 
 export const MATCH_LEVEL: Record<MatchLevel, { label: string; className: string }> = {
-  HIGH: { label: "Rất phù hợp", className: "bg-emerald-50 text-emerald-700" },
+  HIGH: { label: "Rất phù hợp", className: "bg-primary/5 text-primary" },
   MEDIUM: { label: "Khá phù hợp", className: "bg-sky-50 text-sky-700" },
   LOW: { label: "Ít phù hợp", className: "bg-amber-50 text-amber-700" },
   NOT_SUITABLE: { label: "Không phù hợp", className: "bg-rose-50 text-rose-700" },
@@ -19,7 +19,7 @@ const CERTAINTY: Record<MatchCertainty, string> = {
 };
 
 const STATUS_ICON = {
-  OK: <CheckCircle2 className="size-4 shrink-0 text-emerald-600" />,
+  OK: <CheckCircle2 className="size-4 shrink-0 text-primary" />,
   WARN: <AlertTriangle className="size-4 shrink-0 text-amber-600" />,
   UNKNOWN: <CircleHelp className="size-4 shrink-0 text-muted-foreground" />,
 };

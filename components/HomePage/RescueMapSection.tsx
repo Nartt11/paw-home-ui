@@ -20,11 +20,11 @@ export default function RescueMapSection({ stats }: RescueMapSectionProps) {
   };
 
   const pins: PinConfig[] = [
-    { key: "25-45", top: "25%", left: "45%", color: "#FF584F", emoji: "🆘" },
-    { key: "55-65", top: "55%", left: "65%", color: "#FF584F", emoji: "🆘" },
-    { key: "40-25", top: "40%", left: "25%", color: "#03354F", emoji: "🏥" },
-    { key: "15-70", top: "15%", left: "70%", color: "#03354F", emoji: "🏥" },
-    { key: "70-40", top: "70%", left: "40%", color: "#F7C400", emoji: "🎪" },
+    { key: "25-45", top: "25%", left: "45%", color: "#D32F2F", emoji: "🆘" },
+    { key: "55-65", top: "55%", left: "65%", color: "#D32F2F", emoji: "🆘" },
+    { key: "40-25", top: "40%", left: "25%", color: "#2E7D32", emoji: "🏥" },
+    { key: "15-70", top: "15%", left: "70%", color: "#2E7D32", emoji: "🏥" },
+    { key: "70-40", top: "70%", left: "40%", color: "#F9A825", emoji: "🎪" },
   ];
 
   return (

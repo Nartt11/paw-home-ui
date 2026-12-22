@@ -86,10 +86,10 @@ export default function RequireAuth({
         <div className="flex min-h-[40vh] flex-col items-center justify-center gap-3 text-center">
           <p className="font-medium text-foreground">Bạn không có quyền mở trang này</p>
           <p className="max-w-sm text-sm text-muted-foreground">
-            Trang này dành cho vai trò khác. Các trang bạn dùng được nằm ở thanh bên trái.
+            Trang này dành cho vai trò khác.
           </p>
-          <Link href={APP_ROUTES.DASHBOARD} className="text-sm font-medium text-primary hover:underline">
-            Về trang tổng quan
+          <Link href={APP_ROUTES.HOME} className="text-sm font-medium text-primary hover:underline">
+            Về trang chủ
           </Link>
         </div>
       )

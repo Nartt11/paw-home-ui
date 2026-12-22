@@ -59,7 +59,7 @@ export function ScamReviewQueue({ onOpen }: { onOpen?: (postId: string) => void 
         </div>
       ) : !data || data.content.length === 0 ? (
         <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed py-10 text-center">
-          <ShieldCheckIcon className="size-8 text-emerald-600" aria-hidden />
+          <ShieldCheckIcon className="size-8 text-primary" aria-hidden />
           <p className="font-medium">{reviewed ? "Chưa có quyết định nào" : "Không có bài nào chờ xử lý"}</p>
           <p className="text-sm text-muted-foreground">
             {reviewed ? "Các bài đã gỡ cảnh báo hoặc xác nhận lừa đảo sẽ ở đây." : "Bài nghi lừa đảo mức trung bình và cao sẽ xuất hiện tại đây."}

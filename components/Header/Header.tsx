@@ -127,7 +127,7 @@ export default function Header() {
           href={APP_ROUTES.HOME}
           className="flex shrink-0 items-center gap-3 select-none"
         >
-          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-linear-to-br from-orange-500 to-red-500 text-sm font-black text-white shadow-md">
+          <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-primary text-sm font-black text-white shadow-md">
             Paw
           </div>
           <div className="hidden flex-col sm:flex">
@@ -277,7 +277,7 @@ export default function Header() {
             <SheetContent side="right" className="w-[300px] flex flex-col p-6">
               <SheetHeader className="text-left pb-4 border-b">
                 <SheetTitle className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-linear-to-br from-orange-500 to-red-500 text-xs font-black text-white">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-primary text-xs font-black text-white">
                     Paw
                   </div>
                   <span className="font-bold text-foreground">PawHome</span>

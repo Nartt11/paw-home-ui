@@ -47,7 +47,7 @@ export default function ResetPasswordPage() {
   } = useForm<ResetPasswordSchema>({
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: {
-      new_password: "",
+      newPassword: "",
       confirmPassword: "",
     },
   });
@@ -66,7 +66,7 @@ export default function ResetPasswordPage() {
     try {
       await resetPasswordMutation.mutateAsync({
         token,
-        new_password: data.new_password,
+        newPassword: data.newPassword,
       });
       setIsReset(true);
     } catch (error) {
@@ -117,13 +117,13 @@ export default function ResetPasswordPage() {
             <form onSubmit={onSubmit}>
               <FieldGroup>
                 <Field>
-                  <FieldLabel htmlFor="new_password">Mật khẩu mới</FieldLabel>
+                  <FieldLabel htmlFor="newPassword">Mật khẩu mới</FieldLabel>
                   <div className="relative">
                     <Input
-                      id="new_password"
+                      id="newPassword"
                       type={showPassword ? "text" : "password"}
                       className="pr-10"
-                      {...register("new_password")}
+                      {...register("newPassword")}
                     />
                     <button
                       type="button"
@@ -137,8 +137,8 @@ export default function ResetPasswordPage() {
                       )}
                     </button>
                   </div>
-                  {errors.new_password ? (
-                    <FieldError>{errors.new_password.message}</FieldError>
+                  {errors.newPassword ? (
+                    <FieldError>{errors.newPassword.message}</FieldError>
                   ) : null}
                 </Field>
 

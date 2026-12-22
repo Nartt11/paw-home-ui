@@ -7,7 +7,7 @@ import { APP_ROUTES } from "@/constants/routes";
 export default function Footer() {
   const path = usePathname();
   return (
-    <footer className={`bg-[#02171F] text-white pt-14 `}>
+    <footer className={`bg-[#121212] text-white pt-14 `}>
       <div className="max-w-7xl mx-auto px-6 ">
         {/* GRID */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 pb-11">
@@ -16,7 +16,7 @@ export default function Footer() {
             <div className="flex items-center gap-2.5 mb-3.5">
               <div
                 className="w-[42px] h-[42px] rounded-xl flex items-center justify-center text-[22px]
-                              bg-gradient-to-br from-[#FF9132] to-[#FF584F]"
+                              bg-primary"
               >
                 🐾
               </div>

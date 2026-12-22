@@ -85,7 +85,7 @@ export function PostRiskPanel({ risk, loading, compact }: { risk?: PostRisk | nu
           <Badge variant="outline" className="font-normal">Người đọc thấy lời nhắc chuyển tiền</Badge>
         ) : null}
         {risk.reviewStatus === "CLEARED" ? (
-          <Badge variant="outline" className="border-transparent bg-emerald-100 font-normal text-emerald-800">
+          <Badge variant="outline" className="border-transparent bg-primary/5 font-normal text-primary">
             <ShieldCheckIcon aria-hidden /> Đã gỡ cảnh báo
           </Badge>
         ) : null}
