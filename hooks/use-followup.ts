@@ -15,6 +15,7 @@ export const followupKeys = {
   all: ["followups"] as const,
   form: (token: string) => [...followupKeys.all, "form", token] as const,
   timeline: (applicationId: string) => [...followupKeys.all, "timeline", applicationId] as const,
+  requests: (applicationId: string) => [...followupKeys.all, "requests", applicationId] as const,
   alerts: (status?: FollowupAlertStatus) => [...followupKeys.all, "alerts", status ?? "all"] as const,
   myPets: () => petKeys.mine(),
 };
@@ -68,10 +69,20 @@ export function useFollowupTimeline(applicationId?: string, enabled = true) {
   });
 }
 
+export function useFollowupRequests(applicationId?: string) {
+  return useQuery({
+    queryKey: followupKeys.requests(applicationId ?? ""),
+    queryFn: () => followupService.getSentRequests(applicationId as string),
+    enabled: !!applicationId,
+  });
+}
+
 export function useSupportRequest() {
+  const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ applicationId, note }: { applicationId: string; note?: string }) =>
       followupService.requestSupport(applicationId, note),
+    onSuccess: (_, { applicationId }) => queryClient.invalidateQueries({ queryKey: followupKeys.requests(applicationId) }),
   });
 }
 
@@ -80,7 +91,10 @@ export function useReturnRequest() {
   return useMutation({
     mutationFn: ({ applicationId, reasonCode, note }: { applicationId: string; reasonCode: ReturnReasonCode; note?: string }) =>
       followupService.requestReturn(applicationId, reasonCode, note),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: adoptionKeys.all }),
+    onSuccess: (_, { applicationId }) => {
+      queryClient.invalidateQueries({ queryKey: adoptionKeys.all });
+      queryClient.invalidateQueries({ queryKey: followupKeys.requests(applicationId) });
+    },
   });
 }
 

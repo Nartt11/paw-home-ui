@@ -30,7 +30,7 @@ export function notificationHref(notification: AppNotification) {
   const data = notification.data ?? {};
   const type = notification.type;
   if (type === "FOLLOWUP_DUE" || type === "FOLLOWUP_REMINDER") {
-    return data.token ? `${APP_ROUTES.FOLLOWUP}?token=${encodeURIComponent(data.token)}` : APP_ROUTES.MY_ADOPTIONS;
+    return data.applicationId ? APP_ROUTES.myPetFollowups(data.applicationId) : APP_ROUTES.MY_ADOPTIONS;
   }
   if (type === "FOLLOWUP_ALERT") return APP_ROUTES.FOLLOWUP_ALERTS;
   if (type === "RESCUE_COMPLETION_NEEDS_REVIEW") return APP_ROUTES.RESCUE_CASE_MANAGEMENT;

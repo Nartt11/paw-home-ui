@@ -2,10 +2,12 @@ import type {
   AdoptionOutcomeType,
   FollowupAlertResolution,
   FollowupAlertStatus,
+  FollowupHandling,
   FollowupMilestone,
   FollowupSeverity,
   ReturnReasonCode,
 } from "@/types/followup.type";
+import { formatDate } from "@/lib/datetime";
 import { STATUS_TONE_SOFT } from "@/lib/status-tone";
 
 export const FOLLOWUP_MILESTONE_LABEL: Record<FollowupMilestone, string> = {
@@ -42,6 +44,35 @@ export const FOLLOWUP_RESOLUTION_LABEL: Record<FollowupAlertResolution, string> 
   OTHER: "Khác",
 };
 
+/** The five questions, short enough to read back next to the answers. */
+export const FOLLOWUP_ANSWER_SHORT_LABEL: Record<string, string> = {
+  stillHasPet: "Bé còn ở nhà",
+  wellbeing: "Ăn, ngủ, vệ sinh",
+  fear: "Sợ hãi, cắn phá",
+  incident: "Cắn, tấn công",
+  support: "Cần hỗ trợ",
+};
+
+/** Answers worth noticing when reading back; the severity itself comes from the backend. */
+export function isWorryingAnswer(key: string, value: string) {
+  if (key === "stillHasPet") return value === "false";
+  if (key === "wellbeing") return value !== "NORMAL";
+  if (key === "fear") return value === "MUCH";
+  return value !== "NONE";
+}
+
+/** How far the centre got. To the adopter an unread answer reads "đã nhận", not "chưa ai nhận". */
+export function followupHandlingText(handling: FollowupHandling, forAdopter: boolean) {
+  if (handling.status === "RESOLVED") {
+    const how = handling.resolution ? (FOLLOWUP_RESOLUTION_LABEL[handling.resolution] ?? "Đã xử lý xong") : "Đã xử lý xong";
+    return `${how}${handling.resolvedAt ? ` · ${formatDate(handling.resolvedAt)}` : ""}`;
+  }
+  if (handling.status === "IN_PROGRESS") {
+    return `Đang xử lý${handling.firstActionAt ? ` từ ${formatDate(handling.firstActionAt)}` : ""}`;
+  }
+  return forAdopter ? "Đã nhận được, sẽ liên hệ với bạn" : "Chưa ai nhận";
+}
+
 /** Why an adopter can no longer keep the pet, in the adopter's words. */
 export const RETURN_REASON_LABEL: Record<ReturnReasonCode, string> = {
   BEHAVIOR: "Bé có vấn đề hành vi",
@@ -64,7 +95,9 @@ export const ADOPTION_OUTCOME_LABEL: Record<AdoptionOutcomeType, string> = {
 };
 
 /** What the reasons on an alert mean; the backend sends short codes. */
-export function followupReasonLabel(reason: string) {
+export function followupReasonLabel(reason: string, forAdopter = false) {
+  if (forAdopter && reason === "SUPPORT_REQUESTED") return "Bạn nhờ tư vấn";
+  if (forAdopter && reason === "RETURN_REQUESTED") return "Bạn báo không nuôi được nữa";
   const map: Record<string, string> = {
     PET_GONE: "Không còn nuôi bé",
     CONSIDERING_RETURN: "Đang tính trả bé",

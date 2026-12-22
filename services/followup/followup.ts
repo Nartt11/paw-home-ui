@@ -10,6 +10,7 @@ import type {
   FollowupAnswers,
   FollowupForm,
   FollowupMetrics,
+  FollowupSentRequest,
   ReturnReasonCode,
 } from "@/types/followup.type";
 import type { PetSummary } from "@/types/pet.type";
@@ -45,6 +46,11 @@ const followupService = {
 
   getTimeline(applicationId: string) {
     return http.get<Followup[]>(apiEndpoints.adoptions.followups(applicationId));
+  },
+
+  // Support and return requests the adopter sent, and how far the organization got.
+  getSentRequests(applicationId: string) {
+    return http.get<FollowupSentRequest[]>(apiEndpoints.adoptions.followupRequests(applicationId));
   },
 
   requestSupport(applicationId: string, note?: string) {

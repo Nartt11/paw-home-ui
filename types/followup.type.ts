@@ -29,6 +29,16 @@ export interface FollowupAnswers {
   incident?: "NONE" | "NO_INJURY" | "INJURY";
   support?: "NONE" | "ADVICE" | "CONSIDERING_RETURN";
   note?: string;
+  /** The adopter's own uploads, at most 5. */
+  mediaIds?: string[];
+}
+
+/** What the organization did with an answer or a request. */
+export interface FollowupHandling {
+  status: FollowupAlertStatus;
+  firstActionAt?: string;
+  resolvedAt?: string;
+  resolution?: FollowupAlertResolution;
 }
 
 /** One milestone in an adoption's follow-up timeline. */
@@ -42,6 +52,19 @@ export interface Followup {
   expiresAt?: string;
   severity?: FollowupSeverity;
   stillHasPet?: boolean;
+  answers?: FollowupAnswers;
+  photoUrls?: string[];
+  /** Only when the answer made work for the organization. */
+  handling?: FollowupHandling;
+}
+
+/** A support or return request the adopter sent outside a check-in. */
+export interface FollowupSentRequest {
+  requestId: string;
+  reasons: string[];
+  note?: string;
+  createdAt: string;
+  handling: FollowupHandling;
 }
 
 /** GET /admin/followups/metrics. A rate is null while its denominator is zero. */
@@ -89,7 +112,13 @@ export interface FollowupAlert {
   firstActionAt?: string;
   resolvedAt?: string;
   resolution?: FollowupAlertResolution;
+  /** The latest staff note; the adopter never sees it. */
   note?: string;
+  /** Missing for a request the adopter sent on their own. */
+  milestone?: FollowupMilestone;
+  adopterId: string;
+  adopterName?: string;
+  adopterNote?: string;
 }
 
 /** Why an adopter can no longer keep the pet. Returning never costs reputation. */
