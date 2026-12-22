@@ -98,7 +98,7 @@ export function afterwordFor(answers: Answers) {
   }
   return {
     urgent: false,
-    tone: "border-emerald-200 bg-emerald-50 text-emerald-900",
+    tone: "border-primary/20 bg-primary/5 text-primary",
     title: "Thật vui khi bé ổn",
     text: "Cảm ơn bạn đã dành thời gian. Nhớ lịch tiêm phòng và tẩy giun định kỳ cho bé nhé.",
   };

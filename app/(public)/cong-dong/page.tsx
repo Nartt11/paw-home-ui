@@ -60,7 +60,7 @@ export default function CommunityPage() {
   );
 
   return (
-    <div className="bg-[linear-gradient(180deg,#fff7ed_0%,#ffffff_16%,#fffaf5_100%)]">
+    <div className="bg-background">
       <div className="container mx-auto max-w-2xl px-4 py-8 sm:py-10">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>

@@ -4,6 +4,7 @@ import RequireAuth from "@/components/auth/RequireAuth";
 import { SiteHeader } from "@/components/site-header";
 import { SkipLink } from "@/components/common/SkipLink";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
+import { DASHBOARD_ACCESS } from "@/constants/roles";
 
 export const metadata: Metadata = {
   title: {
@@ -27,10 +28,7 @@ export default function AdminLayout({
         } as React.CSSProperties
       }
     >
-      <RequireAuth
-        allowedSystemRoles={["ADMIN"]}
-        allowedOrganizationRoles={["OWNER", "STAFF", "MEMBER"]}
-      >
+      <RequireAuth {...DASHBOARD_ACCESS}>
         <SkipLink />
         <AppSidebar variant="inset" />
         <SidebarInset>

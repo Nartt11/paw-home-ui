@@ -654,7 +654,7 @@ export function RescueCaseCreate({
           <Separator className="my-6" />
 
           {/* SHARE TO THE COMMUNITY FEED */}
-          <div className="space-y-3 rounded-lg border border-orange-200 bg-orange-50/60 p-4">
+          <div className="space-y-3 rounded-lg border border-primary/20 bg-primary/5 p-4">
             <div className="flex items-start gap-3">
               <Checkbox
                 id="create-rescue-share"

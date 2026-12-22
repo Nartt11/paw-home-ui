@@ -1,15 +1,12 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Raleway } from "next/font/google";
+import { Geist_Mono, Inter, Space_Grotesk } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
 import { Providers } from "@/components/providers/Providers";
 
-const raleway = Raleway({ subsets: ["latin"], variable: "--font-sans" });
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
+// Same typefaces as the Flutter app (app_theme.dart): Inter for text, Space Grotesk for headings.
+const inter = Inter({ subsets: ["latin", "vietnamese"], variable: "--font-sans" });
+const spaceGrotesk = Space_Grotesk({ subsets: ["latin", "vietnamese"], variable: "--font-heading-family" });
 
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
@@ -35,10 +32,10 @@ export default function RootLayout({
       className={cn(
         "h-full",
         "antialiased",
-        geistSans.variable,
+        inter.variable,
+        spaceGrotesk.variable,
         geistMono.variable,
         "font-sans",
-        raleway.variable,
       )}
     >
       <body className="min-h-full flex flex-col">

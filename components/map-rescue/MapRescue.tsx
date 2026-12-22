@@ -58,7 +58,7 @@ export interface MapBounds {
 type Cluster = { key: string; latitude: number; longitude: number; markers: RescueMapMarker[] };
 
 const LEVEL_RANK: Record<RescueLevel, number> = { low: 0, medium: 1, high: 2 };
-const LEVEL_BG: Record<RescueLevel, string> = { high: "bg-red-600", medium: "bg-amber-500", low: "bg-emerald-600" };
+const LEVEL_BG: Record<RescueLevel, string> = { high: "bg-red-600", medium: "bg-amber-500", low: "bg-primary" };
 
 /**
  * Groups markers that would overlap on screen: one cell is about 64px at this zoom.
@@ -86,7 +86,7 @@ function Legend() {
   const items: Array<[string, string]> = [
     ["bg-red-600", "Khẩn cấp, cao"],
     ["bg-amber-500", "Bình thường"],
-    ["bg-emerald-600", "Thấp"],
+    ["bg-primary", "Thấp"],
     ["bg-primary", "Trung tâm"],
   ];
   const list = (

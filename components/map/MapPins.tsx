@@ -7,7 +7,7 @@ export type RescueLevel = "high" | "medium" | "low";
 const RESCUE_COLOR: Record<RescueLevel, string> = {
   high: "bg-red-600",
   medium: "bg-amber-500",
-  low: "bg-emerald-600",
+  low: "bg-primary",
 };
 
 const RESCUE_LABEL: Record<RescueLevel, string> = {

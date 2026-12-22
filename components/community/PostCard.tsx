@@ -181,14 +181,14 @@ export function PostCard({
           className={cn(
             "mt-3 flex w-full items-center gap-2 rounded-xl border px-3 py-2 text-left text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             rescueCase.open
-              ? "border-orange-200 bg-orange-50/70 hover:bg-orange-100/70"
+              ? "border-primary/20 bg-primary/5 hover:bg-primary/5"
               : "border-border bg-muted/50 hover:bg-muted",
           )}
         >
           <LifeBuoy
             className={cn(
               "size-4 shrink-0",
-              rescueCase.open ? "text-orange-600" : "text-muted-foreground",
+              rescueCase.open ? "text-primary" : "text-muted-foreground",
             )}
           />
           <span className="min-w-0 flex-1 truncate">
@@ -201,7 +201,7 @@ export function PostCard({
               {rescueCase.locationText ? ` · ${rescueCase.locationText}` : ""}
             </span>
           </span>
-          <span className="shrink-0 text-xs font-semibold text-orange-700">
+          <span className="shrink-0 text-xs font-semibold text-primary">
             Xem ca
           </span>
         </button>

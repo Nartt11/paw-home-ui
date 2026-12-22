@@ -3,7 +3,6 @@
 import * as React from "react";
 import Image from "next/image";
 import { Loader2, Upload } from "lucide-react";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
@@ -17,12 +16,9 @@ import {
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { adoptionKeys } from "@/hooks/use-adoption";
+import { useReclaimPet } from "@/hooks/use-adoption";
 import { useUploadTempMedia } from "@/hooks/use-media";
-import { petKeys } from "@/hooks/use-pet";
 import { apiErrorMessage } from "@/lib/api-error";
-import http from "@/lib/http";
-import apiEndpoints from "@/services/endpoint";
 
 const MAX_BYTES = 5 * 1024 * 1024;
 
@@ -43,16 +39,8 @@ export function ReclaimDialog({
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }) {
-  const queryClient = useQueryClient();
   const upload = useUploadTempMedia();
-  const reclaim = useMutation({
-    mutationFn: (body: { reason: string; proofId: string }) =>
-      http.post(apiEndpoints.adoptions.reclaim(applicationId), body),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: adoptionKeys.all });
-      queryClient.invalidateQueries({ queryKey: petKeys.all });
-    },
-  });
+  const reclaim = useReclaimPet(applicationId);
   const [reason, setReason] = React.useState("");
   const [file, setFile] = React.useState<File | null>(null);
   const [preview, setPreview] = React.useState<string | null>(null);

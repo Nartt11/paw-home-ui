@@ -254,12 +254,12 @@ export function RescueCompletionCompareDialog({
               </div>
 
               {/* RIGHT: COMPLETION REPORT */}
-              <div className="space-y-4 rounded-xl border p-4 bg-emerald-50/10 border-emerald-100">
-                <h3 className="text-base font-semibold text-emerald-600 flex items-center gap-2">
+              <div className="space-y-4 rounded-xl border p-4 bg-primary/5 border-primary/5">
+                <h3 className="text-base font-semibold text-primary flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4" />
                   Báo cáo hoàn thành cứu hộ
                 </h3>
-                <Separator className="bg-emerald-100/60" />
+                <Separator className="bg-primary/5" />
 
                 <div className="space-y-3">
                   {completion.status === "DISPUTED" && (
@@ -313,7 +313,7 @@ export function RescueCompletionCompareDialog({
                     <span className="text-xs text-muted-foreground block flex items-center gap-1">
                       <FileText className="h-3 w-3" /> Ghi chú quá trình cứu hộ
                     </span>
-                    <p className="text-sm text-foreground bg-white border border-emerald-100 rounded-md p-2 mt-1 whitespace-pre-wrap min-h-[4.5rem]">
+                    <p className="text-sm text-foreground bg-white border border-primary/5 rounded-md p-2 mt-1 whitespace-pre-wrap min-h-[4.5rem]">
                       {completion.rescueNote || "—"}
                     </p>
                   </div>
@@ -328,7 +328,7 @@ export function RescueCompletionCompareDialog({
                         {completion.verificationImagesUrl.map((url, idx) => (
                           <div
                             key={idx}
-                            className="relative aspect-square rounded-lg overflow-hidden border border-emerald-100"
+                            className="relative aspect-square rounded-lg overflow-hidden border border-primary/5"
                           >
                             <Image
                               src={url}
@@ -418,7 +418,7 @@ export function RescueCompletionCompareDialog({
               type="button"
               onClick={handleApprove}
               disabled={isBusy}
-              className="bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer font-semibold rounded-xl"
+              className="bg-primary hover:bg-primary/90 text-white cursor-pointer font-semibold rounded-xl"
             >
               {isBusy ? (
                 <>

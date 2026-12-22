@@ -154,8 +154,8 @@ function CompletionPanel({
   };
 
   return (
-    <Section title="Báo cáo đã cứu xong" icon={<CheckCircle2 className="h-4 w-4 text-emerald-600" aria-hidden />}>
-      <div className="space-y-3 rounded-xl border bg-emerald-50/40 p-4">
+    <Section title="Báo cáo đã cứu xong" icon={<CheckCircle2 className="h-4 w-4 text-primary" aria-hidden />}>
+      <div className="space-y-3 rounded-xl border bg-primary/5 p-4">
         <div className="flex flex-wrap items-center gap-2 text-sm">
           {status ? (
             <Badge variant="outline">{RESCUE_COMPLETION_STATUS_LABEL[status]}</Badge>
@@ -604,7 +604,7 @@ export function RescueCaseViewDetail({ rescueCase, open, onOpenChange }: RescueC
               <Button onClick={askClaim}>{viewer.signedIn ? "Tôi đang đến giúp" : "Đăng nhập để giúp"}</Button>
             ) : null}
             {canReportDone ? (
-              <Button className="bg-emerald-600 text-white hover:bg-emerald-700" onClick={() => setDialog("complete")}>
+              <Button className="bg-primary text-white hover:bg-primary/90" onClick={() => setDialog("complete")}>
                 Báo đã cứu xong
               </Button>
             ) : null}

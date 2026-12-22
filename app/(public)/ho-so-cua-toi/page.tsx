@@ -22,6 +22,7 @@ import {
   MapPin,
 } from "lucide-react";
 
+import RequireAuth from "@/components/auth/RequireAuth";
 import { useCurrentUser } from "@/hooks/use-current-user";
 import { ProfileForm } from "@/components/user/ProfileForm";
 import { ReputationCard } from "@/components/user/ReputationCard";
@@ -37,9 +38,11 @@ const PROFILE_TABS = ["profile", "adopter-profile", "adoptions", "centers"];
 
 export default function MyProfilePage() {
   return (
-    <React.Suspense fallback={null}>
-      <MyProfileContent />
-    </React.Suspense>
+    <RequireAuth>
+      <React.Suspense fallback={null}>
+        <MyProfileContent />
+      </React.Suspense>
+    </RequireAuth>
   );
 }
 
@@ -386,8 +389,8 @@ function CenterStatusBadge({ status }: { status: string }) {
       );
     case "ACTIVE":
       return (
-        <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200">
-          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+        <span className="inline-flex items-center gap-1 rounded-full bg-primary/5 px-3 py-1 text-xs font-semibold text-primary border border-primary/20">
+          <CheckCircle2 className="h-3.5 w-3.5 text-primary" />
           Hoạt động
         </span>
       );

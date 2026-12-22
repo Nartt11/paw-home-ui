@@ -17,7 +17,7 @@ export default function HowItWorksSection({ steps }: HowItWorksSectionProps) {
     <SectionShell
       align="center"
       eyebrow={
-        <div className="inline-flex items-center gap-2 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-500">
+        <div className="inline-flex items-center gap-2 rounded-full bg-primary/5 px-3 py-1 text-[11px] font-bold text-primary">
           <CheckCircle2 size={13} />
           QUY TRÌNH ĐƠN GIẢN
         </div>

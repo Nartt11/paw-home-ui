@@ -10,6 +10,7 @@ interface StatItemProps {
 
 interface StatsSectionProps {
   stats: StatItemConfig[];
+  isError?: boolean;
 }
 
 function useCounter(target: number, duration = 1800, start = false): number {
@@ -47,7 +48,7 @@ function StatItem({ config, started }: StatItemProps) {
   );
 }
 
-export default function StatsSection({ stats }: StatsSectionProps) {
+export default function StatsSection({ stats, isError }: StatsSectionProps) {
   const [visible, setVisible] = useState(false);
   const ref = useRef<HTMLDivElement | null>(null);
 
@@ -78,6 +79,11 @@ export default function StatsSection({ stats }: StatsSectionProps) {
           <StatItem key={item.label} config={item} started={visible} />
         ))}
       </div>
+      {isError ? (
+        <p role="status" className="mt-2 text-center text-sm text-white/85">
+          Chưa tải được số liệu. Bạn tải lại trang sau ít phút nhé.
+        </p>
+      ) : null}
     </section>
   );
 }
