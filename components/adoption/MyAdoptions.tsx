@@ -27,14 +27,14 @@ import {
   useReturnRequest,
   useSupportRequest,
 } from "@/hooks/use-followup";
-import { FollowupAnswerDialog } from "@/components/followup/FollowupAnswerDialog";
+import { FollowupHistory } from "@/components/followup/FollowupHistory";
 import { Switch } from "@/components/ui/switch";
 import { adoptionStatusBadge, adoptionStatusLabel } from "@/lib/adoption-display";
 import { apiErrorMessage } from "@/lib/api-error";
 import { formatDate, formatDateTime } from "@/lib/datetime";
-import { FOLLOWUP_MILESTONE_LABEL, RETURN_REASON_LABEL } from "@/lib/followup-display";
+import { RETURN_REASON_LABEL } from "@/lib/followup-display";
 import type { AdoptionStatus, AdoptionSummary } from "@/types/adoption.type";
-import type { Followup, ReturnReasonCode } from "@/types/followup.type";
+import type { ReturnReasonCode } from "@/types/followup.type";
 
 const FILTERS: Array<{ value: "ALL" | AdoptionStatus; label: string }> = [
   { value: "ALL", label: "Tất cả" },
@@ -45,84 +45,42 @@ const FILTERS: Array<{ value: "ALL" | AdoptionStatus; label: string }> = [
   { value: "CANCELED", label: "Đã huỷ" },
 ];
 
-/** Check-ins of a completed adoption: which ones are done, which one waits for an answer, and whether they are on. */
-function FollowupTimeline({ applicationId, petName }: { applicationId: string; petName: string }) {
+/** Check-ins of a completed adoption with every answer and photo, and the switch that turns them off. */
+function AdoptionFollowups({ applicationId, petName }: { applicationId: string; petName: string }) {
   const query = useFollowupTimeline(applicationId);
   const preference = useFollowupPreference(applicationId);
-  const [answering, setAnswering] = React.useState<Followup | null>(null);
   const followups = query.data ?? [];
-  if (query.isPending) return <p className="text-xs text-muted-foreground">Đang tải lịch hỏi thăm...</p>;
-  if (followups.length === 0) return null;
-
   // Turning them off cancels every milestone not answered yet; nothing else cancels them.
-  const enabled = followups.some((f) => f.status === "SCHEDULED" || f.status === "SENT") ||
-    !followups.some((f) => f.status === "CANCELLED");
-  const waiting = followups.find((f) => f.status === "SENT");
+  const open = followups.some((f) => f.status === "SCHEDULED" || f.status === "SENT");
+  const enabled = open || !followups.some((f) => f.status === "CANCELLED");
 
   return (
-    <div className="space-y-2">
-      <p className="text-xs font-semibold text-muted-foreground">Lịch hỏi thăm sau nhận nuôi</p>
-      <ol className="flex flex-wrap gap-2">
-        {followups.map((followup) => {
-          const answered = !!followup.respondedAt;
-          return (
-            <li
-              key={followup.followupId}
-              className={`rounded-full border px-3 py-1 text-xs ${
-                answered ? "border-emerald-200 bg-emerald-50 text-emerald-800" : "border-slate-200 bg-white text-slate-700"
-              }`}
-              title={answered ? `Đã trả lời ${formatDateTime(followup.respondedAt)}` : `Đến hạn ${formatDate(followup.dueAt)}`}
-            >
-              {FOLLOWUP_MILESTONE_LABEL[followup.milestone] ?? followup.milestone} ·{" "}
-              {answered
-                ? "đã trả lời"
-                : followup.status === "SENT"
-                  ? "chờ bạn trả lời"
-                  : followup.status === "CANCELLED"
-                    ? "đã tắt"
-                    : `hạn ${formatDate(followup.dueAt)}`}
-            </li>
-          );
-        })}
-      </ol>
-      {waiting ? (
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-primary/5 px-3 py-2 text-sm">
-          <span>Trung tâm đang hỏi thăm {petName}. Trả lời chưa tới 1 phút.</span>
-          <Button size="sm" onClick={() => setAnswering(waiting)}>
-            Trả lời ngay
-          </Button>
-        </div>
+    <section className="space-y-3 border-t pt-4">
+      <h5 className="font-semibold">Hỏi thăm sau nhận nuôi</h5>
+      <FollowupHistory applicationId={applicationId} petName={petName} viewer="adopter" />
+      {open || !enabled ? (
+        <label className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
+          <span>
+            {enabled
+              ? "Đến hạn, bạn nhận thông báo và trả lời ngay ở đây."
+              : "Bạn đã tắt hỏi thăm. Trung tâm sẽ không gửi câu hỏi nữa."}
+          </span>
+          <Switch
+            checked={enabled}
+            disabled={preference.isPending}
+            aria-label="Nhận câu hỏi thăm"
+            onCheckedChange={async (checked) => {
+              try {
+                await preference.mutateAsync(checked);
+                toast.success(checked ? "Đã bật lại hỏi thăm." : "Đã tắt hỏi thăm.");
+              } catch (error) {
+                toast.error(apiErrorMessage(error));
+              }
+            }}
+          />
+        </label>
       ) : null}
-      <label className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
-        <span>
-          {enabled
-            ? "Đến hạn, chúng tôi gửi email kèm đường dẫn; bạn cũng trả lời được ngay ở đây."
-            : "Bạn đã tắt hỏi thăm. Trung tâm sẽ không gửi câu hỏi nữa."}
-        </span>
-        <Switch
-          checked={enabled}
-          disabled={preference.isPending}
-          aria-label="Nhận câu hỏi thăm"
-          onCheckedChange={async (checked) => {
-            try {
-              await preference.mutateAsync(checked);
-              toast.success(checked ? "Đã bật lại hỏi thăm." : "Đã tắt hỏi thăm.");
-            } catch (error) {
-              toast.error(apiErrorMessage(error));
-            }
-          }}
-        />
-      </label>
-      {answering ? (
-        <FollowupAnswerDialog
-          applicationId={applicationId}
-          followup={answering}
-          petName={petName}
-          open={!!answering}
-          onOpenChange={(open) => !open && setAnswering(null)}
-        />
-      ) : null}
-    </div>
+    </section>
   );
 }
 
@@ -288,7 +246,7 @@ function AdoptionCard({ adoption }: { adoption: AdoptionSummary }) {
       ) : null}
 
       {status === "COMPLETED" ? (
-        <FollowupTimeline applicationId={adoption.applicationId} petName={adoption.petName} />
+        <AdoptionFollowups applicationId={adoption.applicationId} petName={adoption.petName} />
       ) : null}
 
       <div className="flex flex-wrap items-center gap-2 border-t pt-3">

@@ -12,6 +12,7 @@ import {
   toFollowupAnswers,
   type Answers,
 } from "@/components/followup/FollowupQuestions";
+import { FollowupPhotoPicker, type FollowupPhoto } from "@/components/followup/FollowupPhotos";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -43,6 +44,8 @@ export function FollowupAnswerDialog({
   const answer = useAnswerFollowup(applicationId);
   const [answers, setAnswers] = React.useState<Answers>({});
   const [note, setNote] = React.useState("");
+  const [photos, setPhotos] = React.useState<FollowupPhoto[]>([]);
+  const [uploading, setUploading] = React.useState(false);
   const [sent, setSent] = React.useState<Answers | null>(null);
   const complete = FOLLOWUP_QUESTIONS.every((q) => answers[q.key]);
 
@@ -50,6 +53,7 @@ export function FollowupAnswerDialog({
     if (!next) {
       setAnswers({});
       setNote("");
+      setPhotos([]);
       setSent(null);
     }
     onOpenChange(next);
@@ -57,7 +61,10 @@ export function FollowupAnswerDialog({
 
   const submit = async () => {
     try {
-      await answer.mutateAsync({ followupId: followup.followupId, answers: toFollowupAnswers(answers, note) });
+      await answer.mutateAsync({
+        followupId: followup.followupId,
+        answers: toFollowupAnswers(answers, note, photos.map((photo) => photo.mediaId)),
+      });
       setSent(answers);
     } catch (error) {
       toast.error(apiErrorMessage(error));
@@ -86,7 +93,7 @@ export function FollowupAnswerDialog({
             <p className="text-sm">{afterword.text}</p>
           </div>
         ) : (
-          <div className="max-h-[60vh] overflow-y-auto pr-1">
+          <div className="max-h-[60vh] space-y-5 overflow-y-auto pr-1">
             <FollowupQuestionList
               idPrefix={`fu-${followup.followupId}`}
               questions={FOLLOWUP_QUESTIONS}
@@ -95,6 +102,7 @@ export function FollowupAnswerDialog({
               note={note}
               onNote={setNote}
             />
+            <FollowupPhotoPicker photos={photos} onChange={setPhotos} onUploadingChange={setUploading} />
           </div>
         )}
 
@@ -109,7 +117,7 @@ export function FollowupAnswerDialog({
               <Button variant="outline" onClick={() => close(false)} disabled={answer.isPending}>
                 Để sau
               </Button>
-              <Button onClick={submit} disabled={!complete || answer.isPending}>
+              <Button onClick={submit} disabled={!complete || uploading || answer.isPending}>
                 {answer.isPending ? <Loader2 className="animate-spin" aria-hidden /> : null}
                 Gửi
               </Button>

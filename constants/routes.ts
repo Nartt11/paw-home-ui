@@ -15,6 +15,8 @@ export const APP_ROUTES = {
   MY_CASES: "/ca-cua-toi",
   /** Pets I own: adopted, rescued and kept, or added myself. */
   MY_PETS: "/thu-cua-toi",
+  /** Opens the check-ins of one adoption over My pets. */
+  myPetFollowups: (applicationId: string) => `/thu-cua-toi?followup=${applicationId}`,
   /** The check-in form behind the link emailed after an adoption. */
   FOLLOWUP: "/hoi-tham",
   LOGIN: "/dang-nhap",

@@ -9,6 +9,7 @@ import { CalendarDays, Home, PawPrint, ShieldCheck, UserRound, Loader2 } from "l
 
 import type { Adoption, AdoptionApprovePayload, AdoptionRejectPayload, AdoptionStatus } from "@/types/adoption.type";
 import { AdoptionMatchSection } from "@/components/adoption/AdoptionMatchSection";
+import { FollowupHistory } from "@/components/followup/FollowupHistory";
 import { StartChatButton } from "@/components/chat/ChatButtons";
 import { toast } from "sonner";
 import {
@@ -212,6 +213,14 @@ export function AdoptionViewDetail({
               </div>
 
               <AdoptionMatchSection match={adoption.match} />
+
+              {canManage && adoption.status === "COMPLETED" ? (
+                <section className="space-y-3 rounded-3xl border bg-card p-5">
+                  <div className="text-sm font-semibold">Hỏi thăm sau nhận nuôi</div>
+                  <Separator />
+                  <FollowupHistory applicationId={adoption.applicationId} petName={adoption.petName ?? "bé"} viewer="organization" />
+                </section>
+              ) : null}
 
               {canManage && adoption.applicantId ? (
                 <div className="flex justify-end">

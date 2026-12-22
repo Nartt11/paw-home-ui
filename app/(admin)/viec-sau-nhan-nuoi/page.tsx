@@ -23,11 +23,14 @@ import { Textarea } from "@/components/ui/textarea";
 import { ORGANIZATION_ROLES, SYSTEM_ROLES } from "@/constants/roles";
 import { useFollowupAlerts, useRecordAdoptionOutcome, useUpdateFollowupAlert } from "@/hooks/use-followup";
 import { useCurrentUser } from "@/hooks/use-current-user";
+import { StartChatButton } from "@/components/chat/ChatButtons";
+import { FollowupHistoryDialog } from "@/components/followup/FollowupHistory";
 import { FollowupMetricsPanel } from "@/components/followup/FollowupMetricsPanel";
 import { apiErrorMessage } from "@/lib/api-error";
 import { formatDateTime, formatRelativeTime } from "@/lib/datetime";
 import {
   FOLLOWUP_ALERT_STATUS_LABEL,
+  FOLLOWUP_MILESTONE_LABEL,
   FOLLOWUP_RESOLUTION_LABEL,
   FOLLOWUP_SEVERITY_BADGE,
   FOLLOWUP_SEVERITY_LABEL,
@@ -128,6 +131,7 @@ function ResolveDialog({ alert, open, onOpenChange }: { alert: FollowupAlert; op
 function AlertRow({ alert }: { alert: FollowupAlert }) {
   const updateMutation = useUpdateFollowupAlert();
   const [resolveOpen, setResolveOpen] = React.useState(false);
+  const [historyOpen, setHistoryOpen] = React.useState(false);
 
   const take = async () => {
     try {
@@ -148,8 +152,15 @@ function AlertRow({ alert }: { alert: FollowupAlert }) {
           <span className="font-semibold">{alert.petName}</span>
           <Badge variant="outline">{FOLLOWUP_ALERT_STATUS_LABEL[alert.status]}</Badge>
         </div>
-        <p className="text-sm">{alert.reasons.map(followupReasonLabel).join(" · ")}</p>
-        {alert.note ? <p className="text-sm text-muted-foreground">“{alert.note}”</p> : null}
+        <p className="text-sm">{alert.reasons.map((reason) => followupReasonLabel(reason)).join(" · ")}</p>
+        {alert.adopterNote ? <blockquote className="border-l-2 pl-3 text-sm italic">“{alert.adopterNote}”</blockquote> : null}
+        {alert.note && alert.note !== alert.adopterNote ? (
+          <p className="text-sm text-muted-foreground">Ghi chú của trung tâm: {alert.note}</p>
+        ) : null}
+        <p className="text-sm text-muted-foreground">
+          {alert.milestone ? `Hỏi thăm ${FOLLOWUP_MILESTONE_LABEL[alert.milestone].toLowerCase()}` : "Người nuôi tự gửi"}
+          {alert.adopterName ? ` · ${alert.adopterName}` : ""}
+        </p>
         <p className="text-xs text-muted-foreground" title={formatDateTime(alert.createdAt)}>
           Tạo {formatRelativeTime(alert.createdAt)}
           {alert.resolvedAt
@@ -157,16 +168,37 @@ function AlertRow({ alert }: { alert: FollowupAlert }) {
             : ""}
         </p>
       </div>
-      {alert.status !== "RESOLVED" ? (
-        <div className="flex shrink-0 gap-2">
-          {alert.status === "OPEN" ? (
-            <Button variant="outline" onClick={take} disabled={updateMutation.isPending}>
-              Nhận việc
-            </Button>
-          ) : null}
-          <Button onClick={() => setResolveOpen(true)}>Đóng việc</Button>
-        </div>
-      ) : null}
+      <div className="flex shrink-0 flex-wrap gap-2 sm:max-w-sm sm:justify-end">
+        <Button variant="outline" onClick={() => setHistoryOpen(true)}>
+          Xem các lần hỏi thăm
+        </Button>
+        {alert.status !== "RESOLVED" ? (
+          <>
+            <StartChatButton
+              label="Nhắn người nuôi"
+              payload={{
+                type: "ADOPTION",
+                participantId: alert.adopterId,
+                name: `Hỏi thăm ${alert.petName}`,
+                relatedInfo: alert.petName,
+              }}
+            />
+            {alert.status === "OPEN" ? (
+              <Button variant="outline" onClick={take} disabled={updateMutation.isPending}>
+                Nhận việc
+              </Button>
+            ) : null}
+            <Button onClick={() => setResolveOpen(true)}>Đóng việc</Button>
+          </>
+        ) : null}
+      </div>
+      <FollowupHistoryDialog
+        applicationId={alert.applicationId}
+        petName={alert.petName}
+        viewer="organization"
+        open={historyOpen}
+        onOpenChange={setHistoryOpen}
+      />
       <ResolveDialog alert={alert} open={resolveOpen} onOpenChange={setResolveOpen} />
     </li>
   );

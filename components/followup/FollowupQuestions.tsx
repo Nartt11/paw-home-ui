@@ -60,7 +60,7 @@ export const FOLLOWUP_INTRO: Record<string, string> = {
   MONTH_6: "Nửa năm rồi. Cảm ơn bạn đã cho bé một mái nhà.",
 };
 
-export function toFollowupAnswers(answers: Answers, note: string): FollowupAnswers {
+export function toFollowupAnswers(answers: Answers, note: string, mediaIds: string[] = []): FollowupAnswers {
   return {
     stillHasPet: answers.stillHasPet === undefined ? undefined : answers.stillHasPet === "true",
     wellbeing: answers.wellbeing as FollowupAnswers["wellbeing"],
@@ -68,6 +68,7 @@ export function toFollowupAnswers(answers: Answers, note: string): FollowupAnswe
     incident: answers.incident as FollowupAnswers["incident"],
     support: answers.support as FollowupAnswers["support"],
     note: note.trim() || undefined,
+    mediaIds: mediaIds.length > 0 ? mediaIds : undefined,
   };
 }
 

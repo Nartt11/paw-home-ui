@@ -3,10 +3,12 @@
 import * as React from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Eye, EyeOff, HeartHandshake, MoreVertical, PawPrint, Pencil, Plus, Search, Stethoscope, Trash2 } from "lucide-react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Eye, EyeOff, HeartHandshake, MessageCircleHeart, MoreVertical, PawPrint, Pencil, Plus, Search, Stethoscope, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
 import RequireAuth from "@/components/auth/RequireAuth";
+import { FollowupHistoryDialog } from "@/components/followup/FollowupHistory";
 import { DeleteModal } from "@/components/common/admin/DeleteModal";
 import { PetCreateNew } from "@/components/pet/PetCreateNew";
 import { PetHealthDialog } from "@/components/pet/PetHealthDialog";
@@ -23,7 +25,9 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Switch } from "@/components/ui/switch";
 import { APP_ROUTES } from "@/constants/routes";
-import { useMyPets } from "@/hooks/use-followup";
+import { useAdoptionsByUser } from "@/hooks/use-adoption";
+import { useCurrentUser } from "@/hooks/use-current-user";
+import { useFollowupTimeline, useMyPets } from "@/hooks/use-followup";
 import { useChangePetVisibility } from "@/hooks/use-my-pets";
 import { useCreatePet, useDeletePet, usePetDetail, useUpdatePet } from "@/hooks/use-pet";
 import { useMyRescueCases } from "@/hooks/use-rescue-case";
@@ -70,6 +74,26 @@ function VisibilityToggle({ petId }: { petId: string }) {
   );
 }
 
+/** Opens the check-ins of an adopted pet, and says at a glance how they stand. */
+function FollowupButton({ applicationId, petName, onOpen }: { applicationId: string; petName: string; onOpen: () => void }) {
+  const followups = useFollowupTimeline(applicationId).data ?? [];
+  if (followups.length === 0) return null;
+  const waiting = followups.some((followup) => followup.status === "SENT");
+  const answered = followups.filter((followup) => followup.respondedAt).length;
+  return (
+    <Button
+      variant={waiting ? "default" : "outline"}
+      size="sm"
+      className="w-full"
+      aria-label={`Hỏi thăm sau nhận nuôi: ${petName}`}
+      onClick={onOpen}
+    >
+      <MessageCircleHeart aria-hidden />
+      {waiting ? "Hỏi thăm: chờ bạn trả lời" : `Hỏi thăm: đã trả lời ${answered}/${followups.length}`}
+    </Button>
+  );
+}
+
 /** Loads the full pet only when its edit dialog opens. Status is changed here too. */
 function EditPetDialog({ petId, onClose }: { petId: string; onClose: () => void }) {
   const detail = usePetDetail(petId);
@@ -108,6 +132,16 @@ function MyPets() {
   const hasLostPet = pets.some((pet) => pet.status === "LOST");
   const myCasesQuery = useMyRescueCases({ page: 0, pageSize: 50, status: ["REPORTED", "IN_PROGRESS"] }, hasLostPet);
   const openLostCases = (myCasesQuery.data?.content ?? []).filter((c) => c.caseType === "LOST");
+  // The check-ins belong to the adoption, so find the completed one behind each adopted pet.
+  const currentUser = useCurrentUser().data;
+  const adoptions = useAdoptionsByUser(currentUser?.userId, { page: 0, pageSize: 50 }).data?.content ?? [];
+  const adoptionOf = (petId: string) => adoptions.find((a) => a.petId === petId && a.status === "COMPLETED");
+  // ?followup=<application id> (from a notification) opens that adoption's check-ins.
+  const router = useRouter();
+  const pathname = usePathname();
+  const followupParam = useSearchParams().get("followup");
+  const [followupId, setFollowupId] = React.useState<string | null>(null);
+  const followupAdoption = adoptions.find((a) => a.applicationId === (followupId ?? followupParam));
   const lostCaseHref =
     openLostCases.length === 1 ? `/ca-cua-toi?tab=reported&case=${openLostCases[0].caseId}` : "/ca-cua-toi?tab=reported";
 
@@ -153,6 +187,7 @@ function MyPets() {
           {pets.map((pet) => {
             const origin = originLabel(pet);
             const lost = pet.status === "LOST";
+            const adoption = pet.acquisitionType === "ADOPTED" ? adoptionOf(pet.petId) : undefined;
             return (
               <li key={pet.petId} className="flex flex-col overflow-hidden rounded-2xl border bg-card shadow-sm">
                 <div className="relative aspect-[4/3] bg-muted">
@@ -209,14 +244,16 @@ function MyPets() {
                       <HeartHandshake className="h-4 w-4" aria-hidden /> {origin}
                     </p>
                   ) : null}
-                  {pet.acquisitionType === "ADOPTED" ? (
-                    <Link href={APP_ROUTES.MY_ADOPTIONS} className="text-sm font-medium text-primary hover:underline">
-                      Lịch hỏi thăm và hỗ trợ
-                    </Link>
-                  ) : null}
 
                   <div className="mt-auto space-y-3 border-t pt-3">
                     <VisibilityToggle petId={pet.petId} />
+                    {adoption ? (
+                      <FollowupButton
+                        applicationId={adoption.applicationId}
+                        petName={pet.name}
+                        onOpen={() => setFollowupId(adoption.applicationId)}
+                      />
+                    ) : null}
                     {lost ? (
                       <Button asChild variant="outline" size="sm" className="w-full">
                         <Link href={lostCaseHref}>
@@ -263,6 +300,20 @@ function MyPets() {
         />
       ) : null}
 
+      {followupAdoption ? (
+        <FollowupHistoryDialog
+          applicationId={followupAdoption.applicationId}
+          petName={followupAdoption.petName}
+          viewer="adopter"
+          open
+          onOpenChange={(open) => {
+            if (open) return;
+            setFollowupId(null);
+            if (followupParam) router.replace(pathname);
+          }}
+        />
+      ) : null}
+
       <DeleteModal
         open={!!removing}
         onOpenChange={(o) => !o && setRemoving(null)}
@@ -300,7 +351,9 @@ function MyPets() {
 export default function MyPetsPage() {
   return (
     <RequireAuth>
-      <MyPets />
+      <React.Suspense fallback={null}>
+        <MyPets />
+      </React.Suspense>
     </RequireAuth>
   );
 }
