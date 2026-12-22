@@ -1,5 +1,6 @@
 import { ListParams } from "./api.type";
 import { Organization } from "./organization.type";
+import type { MatchResult } from "./adoption.type";
 
 /** Mirrors the backend's `PetStatus` enum. */
 export type PetStatus =
@@ -41,6 +42,8 @@ export interface PetSummary {
   adoptionApplicationId?: string;
   /** The organization the pet was adopted from. */
   sourceOrganization?: { organizationId: string; name: string };
+  /** Only in a sort=match listing: how well this pet fits the signed-in adopter. */
+  match?: MatchResult | null;
 }
 export type PetVisibility = "PRIVATE" | "PUBLIC";
 
@@ -114,6 +117,8 @@ export interface PetListParams extends ListParams {
   province?: string;
   /** Comma-separated health statuses, e.g. "UNDER_TREATMENT,RECOVERING". */
   healthStatus?: string;
+  /** "match" ranks available pets for the signed-in adopter; needs an adopter profile. */
+  sort?: "match";
 }
 
 export interface PetBreed {

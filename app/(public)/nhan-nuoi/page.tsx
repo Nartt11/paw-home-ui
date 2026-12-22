@@ -43,6 +43,9 @@ import {
   type AdoptionSearchSchema,
 } from "@/lib/schemas/adoption-search";
 import petService from "@/services/pet/pet";
+import { useCurrentUser } from "@/hooks/use-current-user";
+import { useMyAdopterProfile } from "@/hooks/use-matching";
+import { ADOPTER_PROFILE_HREF } from "@/components/matching/PetMatchCard";
 import { useProvinces } from "@/hooks/use-location";
 
 function getPaginationItems(current: number, total: number, maxButtons = 5) {
@@ -79,6 +82,14 @@ export default function AdoptionPage() {
   const organizationId = getOptionalSearchParam(searchParams.get("organizationId"));
   const organizationName = getOptionalSearchParam(searchParams.get("orgName"));
   const provincesQuery = useProvinces();
+  // Signed in with an adopter profile: rank by fit unless the user picked newest first.
+  // The ranking ignores the name search, so a name search lists by date.
+  const currentUserQuery = useCurrentUser();
+  const signedIn = !!currentUserQuery.data;
+  const profileQuery = useMyAdopterProfile(signedIn);
+  const hasProfile = signedIn && !!profileQuery.data;
+  const sortChoice = searchParams.get("sort") === "newest" ? "newest" : "match";
+  const byMatch = hasProfile && sortChoice === "match" && !searchName;
 
   const form = useForm<AdoptionSearchSchema>({
     resolver: zodResolver(adoptionSearchSchema),
@@ -106,7 +117,7 @@ export default function AdoptionPage() {
   }, [form, normalizedGender, searchName, province]);
 
   const availablePetsQuery = useQuery({
-    queryKey: ["available-pets", { page, size, searchName, gender, province, organizationId }],
+    queryKey: ["available-pets", { page, size, searchName, gender, province, organizationId, byMatch }],
     queryFn: () =>
       petService.getAvailablePets({
         page: Math.max(page - 1, 0),
@@ -115,7 +126,9 @@ export default function AdoptionPage() {
         gender: normalizedGender === "ALL" ? undefined : normalizedGender,
         province: province === "ALL" ? undefined : province,
         organizationId,
+        sort: byMatch ? "match" : undefined,
       }),
+    enabled: !signedIn || !profileQuery.isPending,
     placeholderData: (previousData) => previousData,
   });
   const activeBannersQuery = useActiveBanners(PUBLIC_BANNER_TARGETS.ADOPTION);
@@ -484,7 +497,43 @@ export default function AdoptionPage() {
             </FieldGroup>
           </form>
 
-          <div className="mt-8">
+          <div className="mt-6 flex flex-wrap items-center gap-2 text-sm">
+            {hasProfile ? (
+              <>
+                <span className="text-slate-600">Sắp xếp:</span>
+                {(
+                  [
+                    ["match", "Hợp với bạn nhất"],
+                    ["newest", "Mới nhất"],
+                  ] as const
+                ).map(([value, label]) => (
+                  <Button
+                    key={value}
+                    type="button"
+                    size="sm"
+                    variant={sortChoice === value ? "default" : "outline"}
+                    className="rounded-full"
+                    aria-pressed={sortChoice === value}
+                    onClick={() => setParams({ sort: value === "match" ? undefined : value, page: undefined })}
+                  >
+                    {label}
+                  </Button>
+                ))}
+                {searchName && sortChoice === "match" ? (
+                  <span className="text-slate-500">Đang tìm theo tên nên xếp theo ngày đăng.</span>
+                ) : null}
+              </>
+            ) : signedIn && profileQuery.isSuccess ? (
+              <span className="text-slate-600">
+                <Link href={ADOPTER_PROFILE_HREF} className="font-medium text-primary underline-offset-4 hover:underline">
+                  Điền hồ sơ nhận nuôi
+                </Link>{" "}
+                để xếp các bé theo mức hợp với nhà bạn.
+              </span>
+            ) : null}
+          </div>
+
+          <div className="mt-4">
             {availablePetsQuery.isPending ? (
               <GridSkeleton cards={size} />
             ) : pets.length ? (
